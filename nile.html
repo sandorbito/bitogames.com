@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nílus · Szikra</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}:root{color-scheme:dark;--sand:#f5e6ca;--muted:#deceb3;--gold:#e4b979;--line:#77634b;--green:#182b25;--dark:#101d19}body{margin:0;color:var(--sand);background:radial-gradient(ellipse at top,#34433a,#131e19 62%);font:1rem/1.53 system-ui,sans-serif}main{max-width:1070px;margin:auto;padding:1.2rem clamp(1rem,4vw,2.1rem) 2rem}a{color:var(--gold)}button{color:inherit;background:#253b33;border:1px solid #8e8063;border-radius:.65rem;min-height:44px;padding:.65rem .8rem;font:inherit;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}button:hover:not(:disabled){background:#354a3c}[aria-pressed=true]:not(:disabled){background:#e3ba80;color:#25251c;border-color:#ffe2ae}:focus-visible{outline:2px solid #faddaa;outline-offset:3px}.hero{max-width:660px}.tag{color:var(--gold);font-size:.875rem;letter-spacing:.13em;font-weight:700;margin:1.15rem 0 0}.hero h1{font:500 clamp(3rem,10vw,6rem)/1 Georgia,serif;letter-spacing:-.04em;margin:.2rem 0 .45rem}.hero p:not(.tag){color:var(--muted);margin:.4rem 0}.goal{font-weight:650}.layout{margin-top:1.2rem;display:grid;grid-template-columns:1fr 1.08fr;gap:1.1rem;align-items:start}.left,.panel{min-width:0}.totals{display:flex;gap:.55rem;margin-top:.7rem}.stat{flex:1;background:#1e332b;border:1px solid var(--line);border-radius:.7rem;padding:.55rem .85rem}.stat strong{font:500 1.75rem/1 Georgia,serif;color:#ffdd9e;display:block}.stat span{color:var(--muted)}.panel{background:#172a23;padding:clamp(.85rem,2.5vw,1.3rem);border:1px solid var(--line);border-radius:1rem;box-shadow:0 12px 30px #03060455}.panel h2{font:500 clamp(1.55rem,4vw,2rem)/1.12 Georgia,serif;margin:.25rem 0 .5rem}.panel p{margin:.45rem 0}.counter{color:var(--gold);font-weight:700}.claims{display:grid;gap:.45rem;margin-top:.6rem}.claims button{text-align:start}.clue{border-left:3px solid #d5ad68;padding:.45rem .7rem;background:#efd39a14;margin:.65rem 0}.clue p{margin:.2rem 0}.help{color:#f3cc94}.steps{display:flex;gap:.45rem;flex-wrap:wrap;margin:.6rem 0}.steps button{min-width:3.65rem}.primary{background:#ddae6f;color:#251a10;border-color:#f5cc92;font-weight:700}.primary:hover:not(:disabled){background:#f4c989}.outcome{margin:.85rem 0 0;padding:.6rem .8rem;background:#294036;border-radius:.65rem}.story-results{display:grid;grid-template-columns:1fr auto;gap:.2rem .55rem;margin:.5rem 0}.story-results dd{margin:0;font-weight:700}.labels{color:var(--muted)}footer{margin-top:1rem}@media(max-width:720px){.layout{grid-template-columns:1fr;gap:.8rem} .hero h1{font-size:clamp(2.6rem,10vw,4.5rem)}}@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+body{background:radial-gradient(ellipse at 18% 0%,#143c40,#17251e 44%,#101a16 85%)}.hero h1{color:#ffdc9d}.layout{grid-template-columns:minmax(230px, .75fr) minmax(0,1.25fr);gap:clamp(.85rem,3vw,2rem)}.layout .panel{background:linear-gradient(145deg,#21382d,#182923 78%)}.left{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}.left .totals,.left>p{width:100%}.event-card{--tint:#12636c;--edge:#83eddf;margin:0;width:min(100%,330px);overflow:hidden;border:1px solid #c8a776;border-radius:1.04rem;position:relative;background:linear-gradient(155deg,var(--tint),#12232b 76%);box-shadow:0 12px 30px #040d0aa0;isolation:isolate}.event-card[data-turn="1"]{--tint:#9a453e;--edge:#fbb17e}.event-card[data-turn="2"]{--tint:#5b3e8b;--edge:#d8bfff}.event-card::after{content:'';position:absolute;inset:7px;pointer-events:none;border:1px solid #ead3a273;border-radius:.72rem}.event-top{display:flex;align-items:center;justify-content:space-between;font-size:.81rem;letter-spacing:.08em;font-weight:750;color:#ffe4b2;padding:.65rem .95rem}.event-top .counter{color:inherit;margin:0}.event-gem{height:.62rem;width:.62rem;transform:rotate(45deg);border:1px solid var(--edge);background:var(--edge);box-shadow:0 0 0 3px #ffffff18}.event-art{width:100%;aspect-ratio:1 / 1.06;display:block;object-fit:cover;object-position:center 45%;border-top:1px solid #ffd79580;border-bottom:1px solid #ffd79580;background:#174954}.event-card figcaption{padding:.75rem .95rem 1rem}.event-card h2{color:#ffe8b6;font:500 clamp(1.43rem,4vw,2.1rem)/1.07 Georgia,serif;margin:0}.event-card #story{color:#f7ecd9;font-size:.94rem;line-height:1.4;margin:.4rem 0 0}.story-pane{margin:0 0 .7rem}.story-pane p{color:#dfcfb6}.story-pane strong{color:#f7d399}.clue{border:1px solid #548f8c;border-radius:.72rem;background:linear-gradient(135deg,#194952,#223d34);padding:.75rem .9rem;margin:.75rem 0}.clue strong{display:flex;align-items:center;gap:.45rem;color:#c9f8df}.clue strong::before{content:'';display:block;width:.62rem;height:.62rem;flex:none;border:1px solid #a6eada;transform:rotate(45deg);background:#69b8a5}.clue p{color:#fbf4df}.claims{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.claims .speaker{background:var(--speakerBg);padding:0;min-width:0;overflow:hidden;border:1px solid #aa946c;border-radius:.75rem;align-self:stretch;display:flex;flex-direction:column;text-align:start;box-shadow:0 4px 11px #020b0848}.claims .speaker:hover{filter:brightness(1.08);background:var(--speakerBg)}.claims .speaker[aria-pressed=true]{color:#fff3dc;border-color:#ffe0a2;outline:2px solid #ffe0a2;outline-offset:1px}.speaker img{display:block;width:100%;aspect-ratio:1.08;object-fit:cover;object-position:center 32%;background:#21392f;border-bottom:1px solid #b6965f}.speaker [data-claim-text]{padding:.58rem .65rem .7rem;align-content:center;line-height:1.34;font-size:.94rem;overflow-wrap:anywhere;flex:1}.speaker[data-person="merchant"]{--speakerBg:#573139}.speaker[data-person="keeper"]{--speakerBg:#174658}.speaker[data-person="traveler"]{--speakerBg:#46355d}.speaker[data-person="messenger"]{--speakerBg:#1d523b}.speaker[data-person="neighbor"]{--speakerBg:#61402b}.stat{background:#243d31}.stat:first-child strong{color:#9fe9ed}.stat:last-child strong{color:#ffdc90}.layout .left>.labels{margin:.65rem 0 0;font-size:.9rem}.panel #decision{margin-top:.7rem}.outcome{border:1px solid #9a8563}.panel h2{margin:0}.deck-title{font:500 1.6rem/1.12 Georgia,serif;margin:0}.panel-intro{margin:0 0 .8rem}.panel-intro p{color:#e1cdb1}.results-title{display:block;margin-bottom:.3rem}@media(max-width:720px){.layout{grid-template-columns:1fr}.left{justify-items:stretch}.event-card{width:100%;display:grid;grid-template-columns:minmax(104px,.7fr) 1.35fr}.event-top{grid-column:2;grid-row:1;padding:.55rem .7rem .2rem}.event-art{grid-column:1;grid-row:1/3;height:100%;min-height:145px;aspect-ratio:auto;border:0;border-right:1px solid #ffd79580}.event-card figcaption{grid-column:2;grid-row:2;padding:.3rem .7rem .7rem}.event-card::after{inset:5px}.event-card h2{font-size:clamp(1.25rem,5.4vw,1.75rem)}.event-card #story{font-size:.875rem}.left .totals{margin-top:.5rem}.speaker img{aspect-ratio:1.22}}@media(max-width:315px){.claims{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<a id="back" href="index.html#szikra" data-text="back"></a>
+<header class="hero"><p class="tag" data-text="tag"></p><h1 data-text="title"></h1><p data-text="intro"></p><p class="goal" data-text="goal"></p></header>
+<div class="layout"><div class="left">
+<figure id="event-card" class="event-card" data-turn="0">
+<div class="event-top"><p class="counter" id="counter"></p><span class="event-gem" aria-hidden="true"></span></div>
+<img id="event-art" class="event-art" alt="" width="480" height="780" decoding="async" fetchpriority="high">
+<figcaption><h2 id="round-title" tabindex="-1"></h2><p id="story"></p></figcaption>
+</figure>
+<div class="totals" aria-live="polite">
+<div class="stat"><strong id="water"></strong><span data-text="water"></span></div>
+<div class="stat"><strong id="food"></strong><span data-text="food"></span></div>
+</div><p class="labels" data-text="rules"></p>
+</div>
+<section class="panel" aria-labelledby="deck-title">
+<header class="panel-intro"><h2 class="deck-title" id="deck-title" data-text="deckTitle"></h2><p data-text="deckIntro"></p></header>
+<div id="action">
+<button id="readClue" class="primary" data-text="clue"></button>
+<div id="evidence" hidden>
+<div class="clue"><strong data-text="clueTitle"></strong><p id="clue"></p></div>
+<strong id="which" tabindex="-1" data-text="which"></strong>
+<div class="claims" role="group" aria-labelledby="which"><button class="speaker" id="claim0" aria-pressed="false"><img alt="" width="320" height="320" decoding="async"><span data-claim-text></span></button><button class="speaker" id="claim1" aria-pressed="false"><img alt="" width="320" height="320" decoding="async"><span data-claim-text></span></button></div>
+<p class="help" id="assessment" role="status"></p>
+</div>
+<div id="decision" hidden><strong id="allocation" data-text="allocate"></strong>
+<div class="steps" role="group" aria-labelledby="allocation" id="steps"></div>
+<p id="yield" aria-live="polite"></p><p class="labels" data-text="pending"></p>
+<button id="commit" class="primary" disabled data-text="end"></button></div>
+</div>
+<div id="result" class="outcome" hidden>
+<strong id="resultTitle" tabindex="-1"></strong><p data-text="after"></p>
+<dl class="story-results"><dt data-text="harvest"></dt><dd id="harvest"></dd><dt data-text="eat"></dt><dd id="eaten"></dd><dt data-text="river"></dt><dd id="riverDelta"></dd></dl>
+<button id="next" class="primary" data-text="next"></button><button id="retry" class="primary" data-text="try" hidden></button>
+</div>
+</section></div>
+<footer><button id="reset" data-text="reset"></button></footer>
+</main><script>
+const copies={"hu": {"title": "Nílus", "tag": "SZIKRA · TANULJ ÉS JÁTSSZ", "back": "Vissza a Szikrához", "intro": "A falutok a folyóból él. Nézzétek meg a nyomot, döntsétek el, mennyit öntöztök, és tartsatok ki három fordulón át.", "goal": "Cél: háromszor etesd meg a falut, és a végén maradjon legalább 2 víz.", "rules": "Minden 1 víz, amit öntözésre adsz, 2 élelmet hoz. A falu minden kör végén 3 élelmet fogyaszt.", "water": "Víz", "food": "Élelem", "round": "Forduló", "clue": "Megnézem a nyomot", "clueTitle": "A nyom", "which": "Kinek hinnél a nyom alapján?", "allocate": "Mennyi vizet adsz a földeknek?", "use": "víz", "preview": "Az öntözéssel ennyi élelem terem:", "end": "Véglegesítem", "next": "Következő forduló", "try": "Újrakezdem", "hintGood": "Ezt támasztja alá a nyom.", "hintBad": "Ezt nem támasztja alá a nyom. Még válthatsz, mielőtt döntesz.", "pending": "A történés forduló végén módosítja a vízkészletet.", "lossFood": "Most nem jutott elég élelem az egész falunak.", "lossWater": "A falu jóllakott, de nem maradt 2 víz tartalékban.", "win": "A falu mindhárom körben evett, és víz is maradt!", "after": "Nézd meg, hogyan alakult az élelem és a víz.", "reset": "Új játék", "scene": "A Nílus partja: falu, öntözőcsatorna és búzamező", "record": "A forduló eredménye", "harvest": "Termés", "eat": "A falu megette", "river": "A folyó változása", "skip": "Nincs elég víz ehhez az öntözéshez.", "rounds": [["A vízmérce", "Egy kereskedő és a vízőr mást mond a folyóról.", "A kereskedő: „A folyó holnap megárad.”", "A vízőr: „A víz apadni fog.”", "A parton két tegnap megjelölt kő volt a víz alatt. Ma mindkettő kilátszik. A víz alacsonyabb lett.", 1, -1], ["A repedt föld", "Két hír érkezik a folyó felső szakaszáról.", "Az utazó: „Odafent kiszáradnak a patakok.”", "A vízőr: „Szerintem odafent sok eső esett.”", "A felső faluból hozott mérési napló szerint három napja nem esett, és a patakok vízszintje csökken.", 0, -2], ["Hír a hegyekből", "Az egyik hír jó, a másik szerint még tart a szárazság.", "A kereskedő: „Ezután sem jön víz.”", "A futár: „A hegyekben esett, úton a víz.”", "A futár friss mérési lapot hozott: esett a hegyekben, és a falu fölötti vízmércén emelkedik a szint.", 1, 2]], "deckTitle": "Kinek hiszel?", "deckIntro": "Két ember mást mond ugyanarról. Előbb nézd meg a nyomot, aztán válassz."}, "en": {"title": "Nile", "tag": "SZIKRA · LEARN & PLAY", "back": "Back to Szikra", "intro": "Your village lives by the river. Read the clue, choose how much to water the fields, and make it through three rounds.", "goal": "Goal: feed the village for three rounds and keep at least 2 water at the end.", "rules": "Each 1 water you spend on fields grows 2 food. The village eats 3 food at the end of each round.", "water": "Water", "food": "Food", "round": "Round", "clue": "Look at the clue", "clueTitle": "The clue", "which": "Whose claim fits the clue?", "allocate": "How much water will you give the fields?", "use": "water", "preview": "Watering will grow this much food:", "end": "Confirm", "next": "Next round", "try": "Try again", "hintGood": "The clue supports this claim.", "hintBad": "The clue does not support this claim. You can still change your choice.", "pending": "The event changes your water supply at the end of the round.", "lossFood": "There wasn’t enough food for everyone this time.", "lossWater": "The village ate, but you have less than 2 water in reserve.", "win": "You fed the village every round and kept water in reserve!", "after": "See what happened to your food and water.", "reset": "New game", "scene": "The Nile riverbank, with a village, canal and wheat field", "record": "Round results", "harvest": "Harvest", "eat": "Food eaten", "river": "River change", "skip": "There is not enough water for that.", "rounds": [["The river gauge", "A merchant and a river keeper tell you different stories.", "Merchant: “The river will rise tomorrow.”", "River keeper: “The water is falling.”", "Yesterday two marked rocks on the bank were underwater. Both are visible today. The water is lower.", 1, -1], ["The cracked ground", "Two reports arrive from upriver.", "Traveler: “The streams are drying up.”", "River keeper: “I think it rained hard upriver.”", "A record from the village upriver shows three days without rain and falling stream levels.", 0, -2], ["News from the hills", "One report is good news. The other says the dry spell continues.", "Merchant: “No more water will come.”", "Runner: “It rained in the hills. Water is coming.”", "The runner brings fresh readings: it rained in the hills, and the river gauge upriver is rising.", 1, 2]], "deckTitle": "Whom do you believe?", "deckIntro": "Two people disagree. Look at the clue first, then choose."}, "zh": {"title": "尼罗河", "tag": "SZIKRA · 边学边玩", "back": "返回 Szikra", "intro": "村庄依靠河流生存。查看线索，决定给农田浇多少水，坚持三个回合。", "goal": "目标：每一轮都让村民吃饱，最后至少留下 2 单位的水。", "rules": "每用 1 单位的水灌溉，就能收获 2 份食物。每轮结束时，村庄会吃掉 3 份食物。", "water": "水", "food": "食物", "round": "回合", "clue": "查看线索", "clueTitle": "线索", "which": "线索支持谁的说法？", "allocate": "你要给农田用多少水？", "use": "水", "preview": "本轮能收获的食物：", "end": "确认决定", "next": "下一轮", "try": "再试一次", "hintGood": "线索支持这个说法。", "hintBad": "线索不支持这个说法。确认前还可以改选。", "pending": "回合结束时，河流的变化会影响你的存水。", "lossFood": "这一次食物不够，没能让所有村民吃饱。", "lossWater": "村民吃饱了，但剩下的水不到 2 单位。", "win": "你让村民每轮都吃饱了，还留有存水！", "after": "来看看水和食物有什么变化。", "reset": "新游戏", "scene": "尼罗河畔的村庄、水渠和麦田", "record": "回合结果", "harvest": "收成", "eat": "吃掉的食物", "river": "河流变化", "skip": "没有足够的水。", "rounds": [["水位标记", "商人和看河人对水位的说法不同。", "商人：「明天河水会涨。」", "看河人：「水位正在下降。」", "昨天被水淹没的两块标记石，今天都露出来了。水位比昨天低。", 1, -1], ["干裂的土地", "从上游传来两条消息。", "旅人：「上游的小溪正在干涸。」", "看河人：「我觉得上游下过大雨。」", "上游村庄的记录显示，三天没下雨，溪水的水位也在下降。", 0, -2], ["山里传来的消息", "一条消息说水要来了，另一条说干旱会继续。", "商人：「不会有水来了。」", "信使：「山里下雨了，水正在流过来。」", "信使带来了最新记录：山里下过雨，上游水位正在升高。", 1, 2]], "deckTitle": "你相信谁？", "deckIntro": "两个人的说法不同。先看线索，再作选择。"}};
+const code=new URLSearchParams(location.search).get('lang');
+const lang=Object.hasOwn(copies,code)?code:'hu',L=copies[lang];
+const $=id=>document.getElementById(id);
+document.documentElement.lang=lang;
+$('back').href='index.html?fromNile='+lang+'#szikra';
+document.title=L.title+' · Szikra';
+document.querySelectorAll('[data-text]').forEach(el=>{el.textContent=L[el.dataset.text];});
+const rounds=L.rounds;
+const events=['gauge','drought','rains'],people=[['merchant','keeper'],['traveler','keeper'],['merchant','messenger']];
+const setCards=()=>{const card=$('event-card');card.dataset.turn=turn;$('event-art').src='assets/nile/'+events[turn]+'.webp';
+ for(let i=0;i<2;i++){const c=$('claim'+i);c.dataset.person=people[turn][i];c.querySelector('img').src='assets/nile/'+c.dataset.person+'.webp';}
+};
+let turn,W,F,choice,heard,done,pending;
+function resetState(){turn=0;W=6;F=5;loadRound();}
+function loadRound(){
+ const [title,story,first,second,clue]=rounds[turn];
+ choice=null;heard=false;done=false;pending=false;
+ setCards();
+ $('counter').textContent=L.round+' '+(turn+1)+' / '+rounds.length;
+ $('round-title').textContent=title;$('story').textContent=story;$('claim0').querySelector('[data-claim-text]').textContent=first;$('claim1').querySelector('[data-claim-text]').textContent=second;$('clue').textContent=clue;
+ for(const id of ['claim0','claim1'])$(id).setAttribute('aria-pressed','false');
+ $('assessment').textContent='';$('yield').textContent='';
+ $('action').hidden=false;$('readClue').hidden=false;$('evidence').hidden=true;$('decision').hidden=true;$('result').hidden=true;$('commit').disabled=true;
+
+ updateStock();drawOptions();
+}
+function updateStock(){$('water').textContent=W;$('food').textContent=F;}
+function drawOptions(){
+ for(const button of $('steps').children){
+  const n=Number(button.dataset.water);button.disabled=n>W;
+  button.setAttribute('aria-pressed',String(choice===n));
+ }
+ $('commit').disabled=choice===null;
+ $('yield').textContent=choice===null?'':L.preview+' '+(choice*2);
+}
+for(let n=0;n<=3;n++){
+ const button=document.createElement('button');button.type='button';button.textContent=n+' '+L.use;button.dataset.water=n;
+ button.addEventListener('click',()=>{if(done||!heard||n>W)return;choice=n;drawOptions();});
+ $('steps').append(button);
+}
+$('readClue').addEventListener('click',()=>{$('evidence').hidden=false;$('readClue').hidden=true;$('which').focus();});
+for(let i=0;i<2;i++)$('claim'+i).addEventListener('click',()=>{
+ if(done||$('evidence').hidden)return;
+ heard=true;$('decision').hidden=false;
+ for(let j=0;j<2;j++)$('claim'+j).setAttribute('aria-pressed',String(i===j));
+ $('assessment').textContent=i===rounds[turn][5]?L.hintGood:L.hintBad;
+});
+$('commit').addEventListener('click',()=>{
+ if(done||!heard||choice===null||choice>W)return;
+ done=true;const crop=choice*2, available=F+crop, eaten=Math.min(3,available), beforeRiver=W-choice;
+ W=Math.max(0,beforeRiver+rounds[turn][6]);F=available-eaten;
+ const delta=W-beforeRiver;
+ $('harvest').textContent='+'+crop;$('eaten').textContent='−'+eaten;$('riverDelta').textContent=delta<0?'−'+(-delta):'+'+delta;
+ const last=turn===rounds.length-1, failure=eaten<3||(last&&W<2);
+ pending=!last&&!failure;
+ $('resultTitle').textContent=eaten<3?L.lossFood:failure?L.lossWater:last?L.win:L.record;
+ $('next').hidden=!pending;$('retry').hidden=pending;$('retry').textContent=failure?L.try:L.reset;
+ $('action').hidden=true;$('result').hidden=false;updateStock();
+ $('resultTitle').focus({preventScroll:true});
+});
+$('next').addEventListener('click',()=>{if(!pending)return;turn++;loadRound();$('round-title').focus();});
+for(const id of ['reset','retry'])$(id).addEventListener('click',()=>{resetState();$('round-title').focus();});
+resetState();
+</script></body></html>

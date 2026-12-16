@@ -7,7 +7,7 @@
   <meta name="description" content="Independent software and game development studio. Native applications and games for desktop platforms — two universes: NOVA simulations and Pixel Art worlds." data-i18n-attr="content:page.desc" />
   <meta name="theme-color" content="#191e18" />
   <link rel="canonical" href="https://bitogames.com/">
-  <meta name="bito-release" content="classics-2026-12-16-go-tutorial">
+  <meta name="bito-release" content="classics-2026-12-16-go-szikra">
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <style>
@@ -982,7 +982,29 @@ body:is([data-view=nova],[data-view=pixel]) .site-footer{background:#161b16;bord
 @media(max-width:570px){#view-nova .nv-topbar{flex-wrap:wrap;row-gap:.3rem}#view-nova .nv-topbar>*{max-width:100%;white-space:normal}}
 
 #signup-form[hidden]{display:none}body[data-view=landing] .signup-form button{background:#e5c28a;border-color:#e5c28a;color:#242014}body[data-view=landing] .signup-form input{background:#222922;border-color:#857659;color:#f9edd7}body[data-view=landing] .signup-form input:focus-visible{outline-color:#e5c28a}@media(min-width:701px){#view-landing .landing-hero{grid-template-rows:auto auto}#view-landing .hero-logo{grid-row:1 / 3}}
-dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage .bito-dialog-close{min-height:44px}</style>
+dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage .bito-dialog-close{min-height:44px}
+@media(min-width:1000px){#view-landing .universe-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}#view-landing .universe-card{padding:1rem}}
+@media(min-width:860px) and (max-width:999px){.universe-card--szikra{grid-column:1/-1;width:calc(50% - .75rem);justify-self:center}}
+#view-landing .universe-card--szikra:hover,#view-landing .universe-card--szikra:focus-visible{border-color:#c3a064;box-shadow:0 0 23px #c28e483b}
+.sz-banner{display:block;width:100%;aspect-ratio:2.08;position:relative;clip-path:url(#sz-shape);background:#121d16;overflow:hidden;font-family:Georgia,serif;text-align:left;color:#fff0d6}
+#view-landing .sz-banner img{width:100%;height:100%;object-fit:cover;object-position:55% 60%;filter:none}
+.sz-banner:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0b1711f0 1%,#0b171185 39%,transparent 72%)}
+.sz-banner-text{position:absolute;left:8%;top:50%;transform:translateY(-46%);z-index:2;display:grid;gap:3px}
+.sz-banner-text small{color:#d8b57c;font:700 clamp(7px,.8vw,10px) var(--font-mono);letter-spacing:.13em}
+.sz-banner-text strong{font:500 clamp(26px,4vw,47px)/.95 Georgia,serif}
+.sz-banner-text span{font-size:clamp(10px,1vw,13px)}
+.sz-outline{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;z-index:3}
+.sz-world{max-width:1100px;margin:auto;padding:2rem clamp(1rem,4vw,2.4rem) 4rem;color:#f8ecd5}
+.sz-back{margin-bottom:1rem;cursor:pointer;border:1px solid #9c8052;border-radius:8px;min-height:44px;padding:.65rem .9rem;background:#20261f;color:inherit;font:inherit}
+.sz-hero{position:relative;isolation:isolate;min-height:clamp(200px,39vw,395px);display:grid;align-content:center;padding:clamp(1.3rem,6vw,4rem);overflow:hidden;border:1px solid #ad8b4d;border-radius:18px;background:#142319}
+.sz-hero img,.sz-hero:after{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.sz-hero img{object-fit:cover;object-position:60% 56%}.sz-hero:after{content:'';background:linear-gradient(90deg,#081710ed,#08171065 50%,transparent 85%)}
+.sz-kicker,.sz-status{font:700 .77rem var(--font-mono);letter-spacing:.12em;color:#e0bb7c}
+.sz-hero h1{font:500 clamp(3rem,9vw,6.6rem)/1 Georgia,serif;margin:.12em 0;outline:none}
+.sz-sub{font-size:clamp(1rem,3vw,1.6rem)}.sz-intro{margin:1.6rem 0;color:#e1caaa}
+.sz-project{max-width:40rem;padding:1.2rem 1.4rem;background:#22291f;border:1px solid #776044;border-radius:12px}
+.sz-project h2{margin:.35rem 0;font:500 2rem Georgia,serif}.sz-project p{color:#e1caaa}
+.sz-nile-open{display:inline-flex;align-items:center;min-height:44px;background:#d3ac71;color:#201c13;padding:.5rem .85rem;border-radius:.55rem;font-weight:700;text-decoration:none}.sz-nile-open:hover{background:#efd099}.sz-nile-open:focus-visible{outline:2px solid #fff0bd;outline-offset:3px}</style>
 </head>
 <body data-view="landing">
   <canvas id="matrix-canvas" aria-hidden="true"></canvas>
@@ -1124,6 +1146,11 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
             <span class="universe-cta" data-i18n="universes.pixel.cta">ENTER →</span>
             <span class="universe-tagline" data-i18n="universes.pixel.tag">Pixel art worlds</span>
           </button>
+          <button class="universe-card universe-card--szikra" data-goto="szikra" type="button" aria-label="Szikra" data-i18n-attr="aria-label:sz.enter">
+            <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="sz-shape" clipPathUnits="objectBoundingBox"><path d="M.03 0H.833C.875 0 .889 .146 .931 .146H.974Q1 .146 1 .214V.929Q1 1 .974 1H.028Q0 1 0 .929V.071Q0 0 .03 0Z"/></clipPath></defs></svg><span class="sz-banner"><img src="assets/classics/szikra.webp" alt="" loading="lazy" decoding="async"><span class="sz-banner-text"><small>BITO GAMES</small><strong>Szikra</strong><span data-i18n="sz.subtitle">Tanulj és játssz</span></span><svg class="sz-outline" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M.03 0H.833C.875 0 .889 .146 .931 .146H.974Q1 .146 1 .214V.929Q1 1 .974 1H.028Q0 1 0 .929V.071Q0 0 .03 0Z" fill="none" stroke="#ad8b4d" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></span>
+            <span class="universe-cta" data-i18n="sz.enter">Szikra felfedezése →</span>
+            <span class="universe-tagline" data-i18n="sz.tag">Játékok kíváncsi gondolkodóknak</span>
+          </button>
         </div>
       </section>
 
@@ -1227,6 +1254,15 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         </div>
       </footer>
     </section>
+  <section class="view sz-world" id="view-szikra" data-view="szikra" aria-labelledby="sz-heading" hidden>
+      <button class="sz-back" type="button" data-goto="landing" data-i18n="nav.home">Vissza a főoldalra</button>
+      <header class="sz-hero">
+        <img data-src="assets/classics/szikra.webp" alt="" decoding="async">
+        <div><p class="sz-kicker">BITO GAMES</p><h1 id="sz-heading" tabindex="-1">Szikra</h1><p class="sz-sub" data-i18n="sz.subtitle">Tanulj és játssz</p></div>
+      </header>
+      <p class="sz-intro" data-i18n="sz.intro">Játékok, amelyekben kérdezel, nyomokat keresel, és döntesz.</p>
+      <article class="sz-project"><span class="sz-status" data-i18n="sz.nileTrial">Játszható próba</span><h2 data-i18n="sz.nile">Nílus</h2><p data-i18n="sz.nileDesc">Egy ókori egyiptomi kártyajáték: keress nyomokat, vesd össze a magyarázatokat, és dönts.</p><a id="sz-nile-open" href="nile.html" class="sz-nile-open" data-i18n="sz.nilePlay">Játék indítása</a></article>
+  </section>
   </main>
 
   <footer class="site-footer">
@@ -1338,10 +1374,16 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "hero.title":"Classics, reimagined.", "hero.subtitle":"Classics, reimagined.",
         "hero.tagline.html":"Five classic browser games. Play against the computer, no account or download needed.",
         "go.tile":"Claim territory on one of three board sizes.", "go.tileCta":"Play against the computer",
-        "hero.status":"STATUS: TWO UNIVERSES IN DEVELOPMENT",
+        "hero.status":"Three worlds in development",
+        "sz.subtitle":"Play and learn",
+        "sz.enter":"Explore Szikra →",
+        "sz.tag":"Games for curious minds",
+        "sz.intro":"Ask questions, look for clues and make your own decisions.",
+        "sz.nile":"Nile", "sz.nileTrial": "Playable preview", "sz.nilePlay": "Play Nile",
+        "sz.nileDesc":"An ancient Egyptian card game: look for clues, compare explanations and decide.",
         "about.title":"About BITO Games",
         "about.p1.html":"BITO GAMES is an independent studio on the Côte d’Azur. We make browser games and develop titles for Linux, macOS and Windows.",
-        "about.p2.html":"The five classics are playable here. Release details for NOVA and Pixel Art projects will appear on their game pages.",
+        "about.p2.html":"Play five classics here. Follow the individual worlds for news about our NOVA, Pixel Art and Szikra games.",
         "about.quote":"Pick a classic, or see what’s in development.",
         "universes.title":"In development",
         "universes.nova.cta":"Explore NOVA →", "universes.nova.tag":"Science fiction and racing simulations",
@@ -1410,10 +1452,16 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "hero.title":"Klasszikusok, új köntösben.", "hero.subtitle":"Klasszikusok, új köntösben.",
         "hero.tagline.html":"Öt klasszikus böngészős játék a gép ellen. Fiók és letöltés nélkül.",
         "go.tile":"Keríts területet; válassz három táblaméretből.", "go.tileCta":"Játék indítása",
-        "hero.status":"ÁLLAPOT: KÉT UNIVERZUM FEJLESZTÉS ALATT",
+        "hero.status":"Három világ fejlesztés alatt",
+        "sz.subtitle":"Tanulj és játssz",
+        "sz.enter":"Szikra felfedezése →",
+        "sz.tag":"Játékok kíváncsi gondolkodóknak",
+        "sz.intro":"Játékok, amelyekben kérdezel, nyomokat keresel, és döntesz.",
+        "sz.nile":"Nílus", "sz.nileTrial": "Játszható próba", "sz.nilePlay": "Nílus indítása",
+        "sz.nileDesc":"Egy ókori egyiptomi kártyajáték: keress nyomokat, vesd össze a magyarázatokat, és dönts.",
         "about.title":"A BITO Gamesről",
         "about.p1.html":"A BITO GAMES független stúdió a Francia Riviérán. Böngészős játékokat készítünk, és Linuxra, macOS-re és Windowsra is fejlesztünk.",
-        "about.p2.html":"Az öt klasszikussal itt játszhatsz. A készülő NOVA és Pixel Art játékok megjelenéséről az adott játék oldalán adunk hírt.",
+        "about.p2.html":"Az öt klasszikussal itt játszhatsz. A készülő NOVA, Pixel Art és Szikra játékokról a saját oldalukon adunk hírt.",
         "about.quote":"Válassz egy klasszikust, vagy nézd meg, min dolgozunk.",
         "universes.title":"Fejlesztés alatt",
         "universes.nova.cta":"NOVA felfedezése →", "universes.nova.tag":"Sci-fi és autóverseny-szimulációk",
@@ -1479,10 +1527,16 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "hero.title":"经典游戏，焕然一新。", "hero.subtitle":"经典游戏，焕然一新。",
         "hero.tagline.html":"五款经典网页游戏，与电脑对战，无需注册或下载。",
         "go.tile":"三种棋盘尺寸，围出你的地盘。", "go.tileCta":"开始游戏",
-        "hero.status":"状态：两个宇宙开发中",
+        "hero.status":"三个世界开发中",
+        "sz.subtitle":"边玩边学",
+        "sz.enter":"探索 Szikra →",
+        "sz.tag":"给好奇心的游戏",
+        "sz.intro":"提出问题、寻找线索，再做出自己的决定。",
+        "sz.nile":"尼罗河", "sz.nileTrial": "可玩预览", "sz.nilePlay": "开始游戏",
+        "sz.nileDesc":"一款古埃及主题的卡牌游戏：寻找线索、比较解释，再做出决定。",
         "about.title":"关于 BITO Games",
         "about.p1.html":"BITO GAMES 是蔚蓝海岸的独立工作室。我们制作浏览器游戏，也为 Linux、macOS 和 Windows 开发作品。",
-        "about.p2.html":"五款经典游戏可在本站游玩。NOVA 和像素艺术项目的发布信息将更新在各自的游戏页面。",
+        "about.p2.html":"五款经典游戏可直接游玩。NOVA、Pixel Art 和 Szikra 的最新消息请见各自的页面。",
         "about.quote":"选一款经典游戏，或看看我们正在做什么。",
         "universes.title":"开发中",
         "universes.nova.cta":"探索 NOVA →", "universes.nova.tag":"科幻与赛车模拟",
@@ -1653,7 +1707,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
     /* =============================================================
        (C) SPA ROUTER
        ============================================================= */
-    var VIEWS = ['landing','nova','pixel'];
+    var VIEWS = ['landing','nova','pixel','szikra'];
     var DEFAULT_VIEW = 'landing';
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -1696,7 +1750,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         var target = document.querySelector('#view-'+view+' [tabindex="-1"]');
         if(target){ try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); } }
       }
-      var label = { landing:'BITO Games', nova:t('nova.heading'), pixel:t('px.crumb') }[view];
+      var label = { landing:'BITO Games', nova:t('nova.heading'), pixel:t('px.crumb'), szikra:'Szikra' }[view];
       var live = document.getElementById('live-region');
       if(live) live.textContent = label;
 
@@ -5498,5 +5552,5 @@ const lang=()=>{let h=document.documentElement.lang,l=h.toLowerCase();return l==
 const labels=[['További klasszikusok','Malom','Reversi','Ostábla','Játék indítása','Vissza a főoldalra','Tedd hármasba a köveidet.','Zárd közre és fordítsd át a korongokat.','Dobj, taktikázz, és érj célba előbb.'],['More classics','Nine Men’s Morris','Reversi','Backgammon','Play against the computer','Back to the studio','Form a line of three stones.','Surround and flip the discs.','Roll the dice and race your checkers home.'],['更多经典游戏','九子棋','黑白棋','双陆棋','开始游戏','返回首页','将三枚棋子排成一线。','包围并翻转对方棋子。','掷骰子，让所有棋子先到终点。']];
 function localize(){let l=labels[lang()];document.querySelector('.bito-mini-section h2').textContent=l[0];document.querySelectorAll('.bito-mini h3:not(#bito-go-title)').forEach((el,i)=>el.textContent=l[i+1]);document.querySelectorAll('.mini-start').forEach(el=>el.textContent=l[4]);document.querySelectorAll('.mini-back').forEach(el=>el.textContent=l[5]);document.querySelectorAll('.mini-copy').forEach((el,i)=>el.textContent=l[i+6]);}
 new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});localize();
-})();</script></body>
+})();</script><script>(()=>{const a=document.querySelector('#sz-nile-open');const valid=['hu','en','zh'];const set=()=>{const l=document.documentElement.lang;if(valid.includes(l))a.href='nile.html?lang='+l};new MutationObserver(set).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});const q=new URLSearchParams(location.search).get('fromNile');if(valid.includes(q)&&q!==document.documentElement.lang){const btn=[...document.querySelectorAll('button[data-lang]')].find(x=>x.dataset.lang===q);btn?.click();}set();})();</script></body>
 </html>
