@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="hu">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gó</title>
+<style>
+:root{color-scheme:dark;--ink:#131819;--panel:#1b2221;--text:#fbecd1;--muted:#dac7a9;--gold:#edc588;--wood:#c29159;--line:#51331d;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+*,*::before,*::after{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(ellipse at 68% 12%,#3b3730 0%,#1d2626 38%,#101616 78%);min-height:100vh}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 8% 82%,#7c643819,transparent 58%),repeating-linear-gradient(130deg,#fff1ad05 0 1px,transparent 2px 6px);z-index:-1}
+header{max-width:1070px;margin:auto;padding:1.04rem 1.3rem .6rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.brand{font-family:ui-monospace,monospace;font-size:.81rem;font-weight:800;letter-spacing:.18em;color:#e5cc98}
+.badge{font-size:.76rem;letter-spacing:.08em;border:1px solid #c8a5726b;border-radius:20px;padding:.28rem .65rem;color:#eed7ad;white-space:nowrap}
+main{width:min(100%,1070px);margin:auto;padding:.45rem 1.3rem 2rem;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.84fr);gap:clamp(1rem,4vw,3rem);align-items:start}
+h1,h2,p{margin:0}h1{font:500 clamp(2.8rem,8vw,5.1rem)/.87 Georgia,serif;letter-spacing:-.05em}.sub{color:var(--muted);font-size:.96rem;margin:.5rem 0 1.1rem}
+.board-column{min-width:0}.board-frame{position:relative;padding:4.7%;border-radius:11px;background:linear-gradient(135deg,#9f6b3f,#633e27);border:1px solid #e8ad6b7a;box-shadow:0 12px 32px #0008,inset 0 0 0 3px #24170c3c;max-width:min(100%,calc(100dvh - 5.4rem))}
+.board{aspect-ratio:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));min-width:0;background:repeating-linear-gradient(5deg,transparent 0 7px,#6539101d 8px,transparent 11px 20px),radial-gradient(ellipse at 28% 12%,#f0c989,#b37b44 88%);border-radius:4px;box-shadow:0 0 0 1px #5434209c;touch-action:manipulation}
+.point{background:none;position:relative;margin:0;padding:0;display:grid;place-items:center;aspect-ratio:1;border:0;cursor:pointer;color:#271a10}
+.point::before,.point::after{content:'';position:absolute;pointer-events:none;background:var(--line)}
+.point::before{height:1px;left:var(--l,0);right:var(--r,0);top:50%}.point::after{width:1px;top:var(--t,0);bottom:var(--b,0);left:50%}
+.point[data-star=true] .grid-dot{width:12%;aspect-ratio:1;background:var(--line);border-radius:50%;z-index:1;position:absolute;pointer-events:none}
+.point:focus-visible{outline:2px solid #247a70;outline-offset:-2px;z-index:5}
+.point[data-owned] .grid-dot{z-index:2;width:24%;height:24%;background:#272523ab;border:1px solid #ccb283;border-radius:2px;position:absolute;pointer-events:none}
+.point[data-owned="2"] .grid-dot{background:#ffefd6d9;border-color:#785d42}
+.stone{position:absolute;z-index:3;inset:9%;border-radius:50%;box-shadow:0 2px 2px #30201379,inset 0 -2px 2px #0006;pointer-events:none}
+.point[data-color="1"] .stone,.mark.black{background:radial-gradient(circle at 34% 26%,#60635f 0%,#272a28 29%,#101312 64%,#080b09 100%)}
+.point[data-color="2"] .stone,.mark.white{background:radial-gradient(circle at 34% 24%,#fff6dd 0%,#ebe0c4 48%,#b5a98d 86%,#9f937c 100%)}
+.point[data-color="0"] .stone{display:none}.board.can-move .point[data-color="0"]:hover .stone{display:block;opacity:.38;background:#222;box-shadow:none}
+.point[data-last=true] .stone::after{content:'';position:absolute;inset:36%;border:1.5px solid #ffd58a;border-radius:50%}
+.point[data-color="2"][data-last=true] .stone::after{border-color:#593f22}
+.point[data-dead=true] .stone{opacity:.36}.point[data-dead=true] .stone::after{content:'×';inset:0;display:grid;place-items:center;color:#8f241d;border:0;font:900 clamp(.85rem,3vw,1.65rem)/1 system-ui}
+.coord{position:absolute;font:bold clamp(.42rem,1.23vw,.65rem)/1 ui-monospace,monospace;color:#f6e8cd;pointer-events:none}.coord.file{top:102%;left:50%;transform:translateX(-50%)}.coord.rank{right:102%;top:50%;transform:translateY(-50%)}
+aside{min-width:0;padding:.1rem 0}.card{padding:clamp(.75rem,2vw,1.2rem);background:#192020d9;border:1px solid #bd9a6454;border-radius:12px;box-shadow:0 8px 18px #0002}
+.status{min-height:3.25rem;font-weight:700;font-size:1.04rem;line-height:1.4;display:flex;align-items:center;color:#fff4db}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.58rem 0}
+.stat div{background:#313734a0;border-radius:7px;padding:.59rem .52rem;font-size:.84rem;white-space:nowrap;display:flex;align-items:center;gap:.35rem}
+.mark{display:inline-block;width:1em;height:1em;border-radius:50%;flex:none;box-shadow:0 1px 3px #0008}
+.stat strong{margin-left:auto;font-size:.98rem}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.65rem 0}.controls[hidden],.score[hidden]{display:none}
+button.control{border:1px solid #b98f54;border-radius:7px;background:#282c29;color:var(--text);font-family:inherit;font-weight:700;font-size:.88rem;line-height:1.35;padding:.62rem .4rem;cursor:pointer;min-height:44px}
+button.control:hover{background:#3b4036}button.control.primary{background:#e8c18a;color:#261f16}button.control.primary:hover{background:#ffdaa4}button.control:disabled{opacity:.5;cursor:default}
+.foot{font-size:.84rem;color:var(--muted);line-height:1.55}
+.score{border-top:1px solid #ac8b5a59;padding-top:.7rem;margin-top:.65rem}.score strong{display:block;margin:.4rem 0;color:#f3d09a}
+details{margin-top:.7rem;padding:.7rem .75rem;background:#1a2221c7;border-radius:8px;color:#dac7aa;font-size:.83rem}summary{cursor:pointer;color:#fff1d2;font-weight:650}details p{margin:.5rem 0;line-height:1.5}
+.legal{margin:.75rem .2rem;color:#bfae91;font-size:.7rem}.legal a{color:inherit}
+@media(max-width:680px){header{padding:.75rem .75rem .4rem}main{padding:.3rem .65rem 1.2rem;grid-template-columns:1fr;gap:.7rem}.board-frame{max-width:none}h1{font-size:2.55rem}.sub{margin:.3rem 0 .58rem}.status{min-height:2.2rem}.stat{margin:.3rem 0}.card{padding:.65rem}}
+.board{grid-template-columns:repeat(var(--board-size,9),minmax(0,1fr))}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:0 0 .45rem}
+.settings label{min-width:0;font-size:.81rem;font-weight:650;color:#fff0d4}
+.settings select{display:block;width:100%;margin-top:.25rem;min-height:44px;padding:.46rem .38rem;background:#272e2c;color:#fff2da;border:1px solid #b98f54;border-radius:6px;font:inherit}
+.setting-note:empty{display:none}.setting-note{font-size:.77rem;margin:.13rem 0 .4rem}
+.board[data-size="19"] .coord{font-size:clamp(.36rem,1vw,.61rem)}
+@media(max-width:680px){.board[data-size="19"] .stone{box-shadow:0 1px 2px #30201379,inset 0 -1px 1px #0005}.board[data-size="19"] .point[data-last=true] .stone::after{border-width:1px}}
+
+[hidden]{display:none!important}.lesson-copy .lesson-explain{margin:.75rem 0 0;padding:.6rem .75rem;border-left:2px solid #e8c18a;background:#e8c18a13;border-radius:0 .4rem .4rem 0}.lesson-copy .lesson-explain p{margin:.3rem 0 0;line-height:1.55}.lesson-label{display:block;color:#ffdf9a;margin:.65rem 0 .2rem}.lesson-explain strong{color:#ffdf9a}.lesson-copy #lesson-instruction{margin:.22rem 0;line-height:1.5}.lesson-score p+p{border-top:1px solid #e8c18a55;padding-top:.45rem;margin-top:.45rem}.go-switch{width:min(100%,1070px);padding:.25rem 1.3rem .6rem;margin:auto;display:flex;gap:.45rem}.go-switch button{min-width:7rem}.go-switch [aria-pressed=true]{background:#e8c18a;color:#261f16}.lesson-copy{align-self:start}.lesson-copy h2{font:500 clamp(1.7rem,4vw,2.7rem)/1.07 Georgia,serif;margin:.45rem 0}.lesson-copy:focus{outline:none}.lesson-count{color:#e8c18a;font:700 .75rem system-ui;letter-spacing:.11em}.lesson-feedback{margin:.65rem 0;color:#ffdf9a;min-height:2.55em;font-weight:650}.lesson-feedback:empty{min-height:0;margin:0}.lesson-actions{display:flex;gap:.42rem;flex-wrap:wrap;margin-top:.7rem}.lesson-actions button{padding-inline:.65rem}.point[data-hint=true] .grid-dot{position:absolute;width:55%;height:55%;border:2px solid #155858;background:#92e7d55c;border-radius:50%;z-index:2;pointer-events:none}#lesson .point[data-owned] .grid-dot{width:37%;height:37%;border-width:2px}.lesson-score{border:1px solid #e8c18a55;border-radius:.5rem;padding:.65rem .8rem;margin:.75rem 0}.lesson-score p{margin:.25rem 0}.lesson-score strong{color:#e8c18a}#lesson .board-frame{max-width:min(100%,500px)}@media(max-width:680px){.go-switch{padding:.25rem .65rem .6rem}#lesson .lesson-copy{grid-row:1}#lesson .board-frame{max-width:100%}}
+</style>
+<body>
+<header><span class="brand">BITO GAMES</span><span class="badge" id="board-badge">9×9 · GÉP ELLEN</span></header>
+<nav class="go-switch" aria-label="Gó-leckék"><button type="button" class="control" id="go-learn" aria-pressed="false">Tanulás</button><button type="button" class="control" id="go-match" aria-pressed="true">Parti</button></nav><main id="regular-go">
+<section class="board-column" aria-label="Gótábla">
+  <h1>Gó</h1><p class="sub">Keríts be több területet, mint a gép.</p>
+  <div class="board-frame"><div id="board" class="board" role="group" aria-label="9×9-es gótábla"></div></div>
+</section>
+<aside aria-label="Játékvezérlők">
+  <div class="card">
+   <div class="settings">
+    <label for="size">Táblaméret<select id="size" aria-describedby="size-note"><option value="9">9×9 · Rövid</option><option value="13">13×13 · Közepes</option><option value="19">19×19 · Teljes</option></select></label>
+    <label for="level">Nehézség<select id="level" aria-describedby="level-note"><option value="0">Könnyű</option><option value="1">Közepes</option><option value="2">Nehéz</option></select></label>
+   </div>
+   <p class="foot setting-note" id="size-note" aria-live="polite"></p>
+   <p class="foot setting-note" id="level-note"></p>
+   <p class="status" id="status" role="status" aria-live="polite"></p>
+   <div class="stat"><div><span class="mark black"></span>Te<strong id="caps1">0</strong></div><div><span class="mark white"></span>Gép<strong id="caps2">0</strong></div></div>
+   <p class="foot">Elfogott kövek. A pontozásnál a táblán maradt kövek és a körbezárt pontok számítanak.</p>
+   <div id="play" class="controls"><button type="button" class="control primary" id="pass">Passz</button><button type="button" class="control" id="reset">Új parti</button></div>
+   <div id="score" class="score" hidden><p id="score-info" class="foot"></p><strong id="points"></strong><p id="detail" class="foot"></p>
+    <div id="score-actions" class="controls"><button type="button" class="control primary" id="accept">Eredmény rögzítése</button><button type="button" class="control" id="resume">Játék folytatása</button></div>
+    <button class="control" id="again" type="button" hidden>Új parti</button>
+   </div>
+  </div>
+  <details><summary>Hogyan kell játszani?</summary><p>Kattints egy rácsvonal-kereszteződésre. Te a feketével vagy, te kezdesz. A letett követ nem mozgatod.</p><p>Ha az ellenfél egy összefüggő csoportja mellett nem marad üres pont, lekerül a tábláról. Ennél a szabályváltozatnál ugyanaz a táblaállás nem hozható létre újra.</p><p>Két egymást követő passz után számoltok. A világos 7,5 pontos kompenzációt kap, mert a fekete kezdett.</p></details>
+  <p class="legal">Gó · játék a gép ellen</p>
+</aside>
+</main><main id="lesson" hidden>
+<section class="board-column"><div class="board-frame"><div class="board" id="lesson-grid" role="group" aria-label="9×9-es gyakorlótábla"></div></div></section>
+<aside class="card lesson-copy">
+<p class="lesson-count" id="lesson-count"></p><h2 id="lesson-title" tabindex="-1"></h2>
+<strong class="lesson-label">Próbáld ki</strong><p id="lesson-instruction"></p>
+<div class="lesson-explain"><strong>Így működik</strong><p id="lesson-why"></p></div><p id="lesson-feedback" class="lesson-feedback" role="status" aria-live="polite"></p>
+<section class="lesson-score" id="lesson-score" hidden><strong>Pontozás</strong><div id="lesson-total"><p id="lesson-total-black"></p><p id="lesson-total-white"></p></div></section>
+<div class="lesson-actions"><button type="button" class="control primary" id="lesson-pass" hidden>Passz</button><button type="button" class="control" id="lesson-black" hidden>Fekete</button><button type="button" class="control" id="lesson-white" hidden>Fehér</button><button type="button" class="control primary" id="lesson-practice" hidden>Könnyű 9×9-es parti</button><button type="button" class="control primary" id="lesson-next" hidden>Következő lecke</button><button type="button" class="control" id="lesson-retry">Újrakezdés</button><button type="button" class="control" id="lesson-return">Vissza a partihoz</button></div>
+</aside></main>
+<script>
+let N=9,M=81,adj;
+const KOMI=7.5;
+function sizeOf(size){
+  N=size;M=N*N;adj=Array.from({length:M},(_,i)=>[i%N>0?i-1:-1,i%N<N-1?i+1:-1,i>=N?i-N:-1,i<M-N?i+N:-1].filter(x=>x>=0));
+}
+sizeOf(9);
+const pos=b=>Array.from(b).join('');
+function group(b,i,links=adj){
+  const color=b[i], stones=[i], seen=new Set(stones), free=new Set();
+  for(let k=0;k<stones.length;k++)for(const j of links[stones[k]]){
+    if(!b[j])free.add(j);else if(b[j]===color&&!seen.has(j)){seen.add(j);stones.push(j);}
+  }
+  return {stones,free};
+}
+function move(b,i,color,seen,links=adj){
+  if(b[i])return {error:'occupied'};
+  const nb=b.slice(); nb[i]=color;
+  let takes=0; const swept=new Set();
+  for(const j of links[i])if(nb[j]===3-color&&!swept.has(j)){
+    const g=group(nb,j,links);for(const s of g.stones)swept.add(s);
+    if(!g.free.size){for(const s of g.stones)nb[s]=0;takes+=g.stones.length;}
+  }
+  const own=group(nb,i,links);if(!own.free.size)return {error:'suicide'};
+  const key=pos(nb);if(seen.has(key))return {error:'repeat'};
+  return {nb,key,takes,own};
+}
+function area(b,dead=new Set(),links=adj){
+  const clean=b.slice(), owner=new Uint8Array(b.length), done=new Set(), stone=[0,0,0], ground=[0,0,0];
+  for(const i of dead)clean[i]=0;
+  for(let i=0;i<b.length;i++){
+    if(clean[i]){stone[clean[i]]++;continue;}
+    if(done.has(i))continue;
+    const region=[i], border=new Set();done.add(i);
+    for(let k=0;k<region.length;k++)for(const j of links[region[k]]){
+      if(clean[j])border.add(clean[j]);
+      else if(!done.has(j)){done.add(j);region.push(j);}
+    }
+    const color=border.size===1?[...border][0]:0;
+    for(const j of region)owner[j]=color;
+    ground[color]+=region.length;
+  }
+  return {owner,stone,ground,black:stone[1]+ground[1],white:stone[2]+ground[2]+KOMI};
+}
+function threatAfter(m,color,seen){
+  const next=m.nb, groups=new Set(), targets=new Set();let weakness=0;
+  for(let i=0;i<M;i++)if(next[i]===color&&!groups.has(i)){
+    const g=group(next,i);for(const j of g.stones)groups.add(j);
+    if(g.free.size===1){const pt=[...g.free][0];targets.add(pt);}
+    if(g.free.size===2)weakness+=Math.min(3,g.stones.length)*.28;
+  }
+  const memory=new Set(seen);memory.add(m.key);let loss=0;
+  for(const i of targets){const reply=move(next,i,3-color,memory);if(!reply.error)loss=Math.max(loss,reply.takes);}
+  return loss*12.5+weakness;
+}
+function choose(b,color,seen,justPassed=false,level=1,rng=Math.random){
+  const opts=[];const current=area(b);
+  const stones=b.reduce((s,n)=>s+(n!==0),0);
+  for(let i=0;i<M;i++){
+    if(b[i])continue;
+    const m=move(b,i,color,seen);if(m.error)continue;
+    const foes=new Set(), allies=new Set();let pressure=0,rescue=0,ownEye=adj[i].every(j=>b[j]===color);
+    for(const j of adj[i]){
+      if(!b[j])continue;
+      const g=group(b,j);const k=Math.min(...g.stones), set=b[j]===color?allies:foes;
+      if(set.has(k))continue;set.add(k);
+      if(b[j]===color&&g.free.size===1&&m.own.free.size>1)rescue+=g.stones.length;
+      if(b[j]!==color&&g.free.size===2)pressure+=g.stones.length;
+    }
+    const x=i%N,y=Math.floor(i/N),distance=Math.min(x,y,N-1-x,N-1-y);
+    const mark=N===9?2:3,lane=[mark,(N-1)/2,N-1-mark];const star=lane.includes(x)&&lane.includes(y);
+    let local=0;
+    for(let j=0;j<M;j++)if(b[j]&&j!==i){const d=Math.abs(j%N-x)+Math.abs(Math.floor(j/N)-y);if(d===2||d===3)local+=b[j]===color?.73:.95;}
+    let s=m.takes*15+rescue*5+pressure*1.6+Math.min(4,m.own.free.size)*.9+Math.min(4,local)+(distance>=2?1.15:distance===1?.25:-.45);
+    if(stones<12&&star)s+=1.2;
+    if(allies.size>1)s+=1.6;
+    if(m.own.free.size===1)s-=10+m.own.stones.length*2;
+    if(ownEye&&!m.takes)s-=25;
+    if(stones>Math.max(17,N*2)&&current.owner[i]===color&&!m.takes&&!rescue)s-=13;
+    if(stones>Math.max(17,N*2)&&current.owner[i]===3-color&&!m.takes&&!pressure)s-=5;
+    if(level!==2)s+=rng()*.23;
+    opts.push({i,s,m,rescue,pressure,ownEye});
+  }
+  opts.sort((a,b)=>b.s-a.s);
+  if(!opts.length)return null;
+  if(justPassed&&(!opts[0].m.takes&&!opts[0].rescue))return null;
+  if(opts[0].s<1.6||opts[0].ownEye&&!opts[0].m.takes)return null;
+  if(level===0){
+    const choices=opts.slice(0,12).filter(o=>!o.ownEye&&o.s>=opts[0].s-12&&o.m.own.free.size>1);
+    return choices[Math.min(choices.length-1,Math.floor(rng()*choices.length))]??opts[0];
+  }
+  if(level===2){
+    let best=opts[0],value=-Infinity;
+    for(const o of opts.slice(0,14)){
+      const v=o.s-threatAfter(o.m,color,seen)+(o.m.own.free.size>3?.75:0);
+      if(v>value){best=o;value=v;}
+    }
+    return best;
+  }
+  return opts[0];
+}
+const $=q=>document.querySelector(q), grid=$('#board'), log=$('#status');
+const coord='ABCDEFGHJKLMNOPQRST', points=[], size=$('#size'), level=$('#level');
+let b,seen,turn,caps,passes,phase,dead,last,timer,stamp=0,note;
+const human=1,cpu=2;
+function start(){
+  clearTimeout(timer);stamp++;sizeOf(Number(size.value));makeBoard();b=new Uint8Array(M);seen=new Set([pos(b)]);turn=human;
+  caps=[0,0,0];passes=0;phase='play';dead=new Set();last=-1;note='Te kezdesz. Tegyél egy fekete követ.';
+  points.forEach((point,i)=>point.tabIndex=i===Math.floor(M/2)?0:-1);render();
+}
+function play(i){
+  if(phase==='score'){
+    if(!b[i])return;
+    const stones=group(b,i).stones, remove=dead.has(i);
+    for(const j of stones)remove?dead.delete(j):dead.add(j);
+    render();return;
+  }
+  if(phase!=='play'||turn!==human)return;
+  const m=move(b,i,turn,seen);
+  if(m.error){note={occupied:'Ez a pont foglalt.',suicide:'A csoportodnak nem maradna szabad pontja. Válassz másik helyet.',repeat:'Ismétlődne a táblaállás. Lépj máshova.'}[m.error];render();return;}
+  advance(i,m);
+}
+function advance(i,m=null){
+  const who=turn;
+  if(m){b=m.nb;seen.add(m.key);caps[who]+=m.takes;passes=0;last=i;}
+  else{passes++;last=-1;}
+  turn=3-who;
+  if(passes===2){phase='score';note='Két passz. Következik a pontozás.';render();return;}
+  if(turn===cpu){note=m?'A gép gondolkodik…':'Passzoltál. A gép következik…';render();schedule();return;}
+  note=m?`A gép lépése: ${label(i)}${m.takes?' · fogás: '+m.takes:''}. Te jössz.`:'A gép passzolt. Léphetsz, vagy passzolhatsz a pontozáshoz.';
+  render();
+}
+function schedule(){
+  const token=++stamp;
+  timer=setTimeout(()=>{if(token!==stamp||phase!=='play'||turn!==cpu)return;
+    const opt=choose(b,cpu,seen,passes===1,Number(level.value));
+    opt?advance(opt.i,opt.m):advance(-1);
+  },235);
+}
+function resume(){
+  dead.clear();passes=0;phase='play';note=turn===human?'Folytatódik a játék. Te jössz.':'Folytatódik a játék. A gép jön.';render();
+  if(turn===cpu)schedule();
+}
+const label=i=>coord[i%N]+(N-Math.floor(i/N));
+function makeBoard(){
+grid.replaceChildren();points.length=0;grid.style.setProperty('--board-size',N);grid.dataset.size=N;grid.setAttribute('aria-label',N+'×'+N+'-es gótábla');
+$('#board-badge').textContent=N+'×'+N+' · GÉP ELLEN';
+const d=N===9?2:3,center=(N-1)/2;
+const stars=new Set((N===19?[d,center,N-1-d].flatMap(y=>[d,center,N-1-d].map(x=>[x,y])):[[d,d],[d,N-1-d],[N-1-d,d],[N-1-d,N-1-d],[center,center]]).map(([x,y])=>y*N+x));
+for(let i=0;i<M;i++){
+  const r=Math.floor(i/N),c=i%N,btn=document.createElement('button');btn.type='button';btn.className='point';btn.dataset.point=label(i);
+  btn.dataset.star=String(stars.has(i));btn.tabIndex=-1;
+  if(r===0)btn.style.setProperty('--t','50%');if(r===N-1)btn.style.setProperty('--b','50%');
+  if(c===0)btn.style.setProperty('--l','50%');if(c===N-1)btn.style.setProperty('--r','50%');
+  btn.innerHTML='<i class="grid-dot" aria-hidden="true"></i><i class="stone" aria-hidden="true"></i>'+(r===N-1?'<span class="coord file" aria-hidden="true">'+coord[c]+'</span>':'')+(c===0?'<span class="coord rank" aria-hidden="true">'+(N-r)+'</span>':'');
+  btn.addEventListener('click',()=>play(i));btn.addEventListener('focus',()=>points.forEach(p=>p.tabIndex=p===btn?0:-1));
+  btn.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]; if(!d)return;const x=c+d[0],y=r+d[1];if(x>=0&&x<N&&y>=0&&y<N){e.preventDefault();points[y*N+x].focus();}});
+  grid.append(btn);points.push(btn);
+}}
+const fmt=n=>n.toLocaleString('hu-HU',{maximumFractionDigits:1});
+function render(){
+  const scoring=phase!=='play', final=phase==='done', result=scoring?area(b,dead):null;
+  grid.classList.toggle('can-move',!scoring&&turn===human);
+  points.forEach((p,i)=>{
+    p.dataset.color=b[i];p.dataset.last=String(i===last);p.dataset.dead=String(dead.has(i));
+    p.setAttribute('aria-label',label(i)+(b[i]===1?', fekete kő':b[i]===2?', fehér kő':', üres')+(dead.has(i)?', kivett kő':''));
+    const o=result?.owner[i];
+    if(o)p.dataset.owned=o;else delete p.dataset.owned;
+  });
+  $('#size-note').textContent=Number(size.value)===N?'':'A táblaméret az új partinál változik.';
+  $('#level-note').textContent=['A gép gyakrabban választ gyengébb helyet.','A gép a saját helyzetét és a fogásokat mérlegeli.','A gép a várható azonnali visszaütést is nézi.'][Number(level.value)];
+  log.textContent=note;$('#caps1').textContent=caps[1];$('#caps2').textContent=caps[2];
+  $('#pass').disabled=turn!==human;
+  $('#play').hidden=scoring;$('#score').hidden=!scoring;$('#score-actions').hidden=final;$('#again').hidden=!final;
+  if(result){$('#score-info').textContent=final?'Végeredmény.':'Ha biztosan elfogott, de még fent maradt csoportot látsz, kattints rá. Újabb kattintással visszateheted.';
+    $('#points').textContent=`Fekete ${fmt(result.black)} : ${fmt(result.white)} világos`;
+    $('#detail').textContent=`Terület: ${result.ground[1]} és ${result.ground[2]} pont. Világos kompenzációja: 7,5 pont.`;}
+}
+$('#pass').addEventListener('click',()=>{if(turn===human&&phase==='play')advance(-1);});
+$('#reset').addEventListener('click',start);$('#again').addEventListener('click',start);
+$('#resume').addEventListener('click',resume);
+size.addEventListener('change',()=>{if(phase==='play'&&turn===human&&seen.size===1&&!passes)start();else render();});
+level.addEventListener('change',render);
+$('#accept').addEventListener('click',()=>{if(phase!=='score')return; const s=area(b,dead),d=s.black-s.white;phase='done';note=d>0?`Nyertél ${fmt(d)} ponttal.`:`A gép nyert ${fmt(-d)} ponttal.`;render();});
+start();
+
+(()=>{
+const L={"learn": "Tanulás", "match": "Parti", "title": "Gó-leckék", "board": "9×9-es gyakorlótábla", "steps": ["1 / 4 · ELSŐ LÉPÉS", "2 / 4 · FOGÁS", "3 / 4 · TERÜLET", "4 / 4 · PASSZ ÉS PONTOZÁS"], "titles": ["Tegyél le egy követ", "Fogd el a fehér követ", "Találd meg a fekete területet", "Fejezd be a partit"], "instructions": ["Tegyél le egy fekete követ bármelyik üres metszéspontra. A körrel jelölt ponttal is kezdheted.", "Tegyél egy fekete követ közvetlenül a fehér mellé, az egyetlen üres helyére.", "Koppints egy üres pontra a bal felső sarok fekete kövei között. Most csak rámutatsz a területre, nem teszel le követ.", "Nyomd meg a „Passz” gombot. A fehér is passzolni fog, utána együtt megszámoljuk a pontokat."], "done": ["Megvan! A követ a vonalak találkozására tetted.", "Megvan! A fehér kőnek nem maradt szabad pontja, ezért lekerült.", "A megjelölt üres pontokat csak az egyik szín határolja. A közös üres rész egyik játékosnak sem ér pontot.", "Megvan! A fehér nyert. A 7,5 plusz pont (komi) a fekete első lépését ellensúlyozza."], "wrong": "A fehérnek maradt szabad pontja. A vonalon közvetlenül szomszédos üres pontot keresd.", "hint": "Próbáld a megjelölt pontot, közvetlenül a fehér kő mellett.", "occupied": "Ott már van egy kő. Keress egy üres metszéspontot.", "stones": ["üres", "fekete kő", "fehér kő"], "next": "Következő lecke", "retry": "Újrakezdés", "back": "Vissza a partihoz", "neutral": "Ez az üres rész mindkét színnel érintkezik, ezért semleges. Keress egy körbezárt üres pontot a bal felső sarokban.", "other": "Ez a fehér területe. Keresd a fekete kövek közé zárt üres pontot!", "chooseEmpty": "Most egy üres pontot keresünk, nem egy követ.", "passOnly": "Ebben a feladatban ne rakj le követ. Nyomd meg a Passz gombot!", "passButton": "Passz", "afterPass": "Mindketten passzoltatok. Nézd meg mindkét összeget: kinek van több pontja?", "black": "Fekete", "white": "Fehér", "score": "Fekete: {b} kő + {bt} terület = {bs} pont. Fehér: {w} kő + {wt} terület + 7,5 komi = {ws} pont.", "tryWhite": "A kövekért és a területért mindketten 8 pontot kaptak. A fehérhez hozzáadtuk a 7,5 plusz pontot is. Nézd meg újra, melyik összeg a nagyobb!", "tally": "Pontozás", "complete": "Mind a négy leckét elvégezted. Próbálj ki egy könnyű partit!", "practice": "Könnyű 9×9-es parti", "playNote": "Már van egy megkezdett partid. A Parti gombbal visszatérhetsz hozzá.", "tryLabel": "Próbáld ki", "whyLabel": "Így működik", "why": ["A metszéspont ott van, ahol a vonalak találkoznak. A kövek oda kerülnek, nem a négyzet közepére. A tábla szélén is lehet üres metszéspont.", "Egy kő szabad helyei a vonal mentén közvetlenül mellette lévő üres pontok. Ezeket a Góban a kő „lélegzetének” is hívják. Az átló nem számít. Ha elfogy az utolsó szabad pont, a kő lekerül.", "A terület üres pontokból áll. Ha egy üres részt csak az egyik szín kövei határolnak, az a szín kapja a pontokat. A tábla széle is lehet határ. Ha a rész mindkét színhez hozzáér, egyiküké sem.", "A passz azt jelenti, hogy most nem teszel le követ. Ha egymás után mindketten passzoltok, jön a pontozás. Ebben a játékban minden táblán maradt kő és minden saját üres területpont 1 pontot ér. A fekete kezd, ezért a fehér a végén 7,5 plusz pontot kap. Ezt hívjuk kominak."], "scoreBlack": "Fekete: {b} pont a kövekért + {bt} a területért = {bs} pont.", "scoreWhite": "Fehér: {w} pont a kövekért + {wt} a területért + 7,5 plusz pont (komi) = {ws} pont.", "win": "Igen, a fehér nyert: 15,5 pontja van a fekete 8 pontjával szemben."};
+const section=document.querySelector('#lesson');
+const regular=document.querySelector('#regular-go');
+const g=document.querySelector('#lesson-grid'), status=document.querySelector('#lesson-feedback');
+const next=document.querySelector('#lesson-next'), retry=document.querySelector('#lesson-retry');
+const pass=document.querySelector('#lesson-pass'), black=document.querySelector('#lesson-black'), white=document.querySelector('#lesson-white'), practice=document.querySelector('#lesson-practice');
+const score=document.querySelector('#lesson-score'), scores=[document.querySelector('#lesson-total-black'),document.querySelector('#lesson-total-white')];
+const mode=document.querySelector('#go-learn'), match=document.querySelector('#go-match');
+const files='ABCDEFGHJ', cells=[], adj9=Array.from({length:81},(_,i)=>[i%9?i-1:-1,i%9<8?i+1:-1,i>=9?i-9:-1,i<72?i+9:-1].filter(j=>j>=0));
+let task=0, field, success=false, attempts=0, hint=40, passed=false;
+const canStart=()=>phase==='done'||(phase==='play'&&turn===human&&passes===0&&seen.size===1&&!b.some(Boolean));
+const focusPoint=i=>cells[i]?.focus();
+for(let i=0;i<81;i++){
+ const x=i%9,y=Math.floor(i/9), p=document.createElement('button');
+ p.className='point';p.type='button';p.dataset.point=files[x]+(9-y);p.tabIndex=-1;
+ if(!x)p.style.setProperty('--l','50%');if(x===8)p.style.setProperty('--r','50%');
+ if(!y)p.style.setProperty('--t','50%');if(y===8)p.style.setProperty('--b','50%');
+ p.dataset.star=String((x===4&&y===4)||([2,6].includes(x)&&[2,6].includes(y)));
+ p.innerHTML='<i class="grid-dot" aria-hidden="true"></i><i class="stone" aria-hidden="true"></i>';
+ p.addEventListener('click',()=>choosePoint(i));p.addEventListener('focus',()=>cells.forEach(q=>q.tabIndex=q===p?0:-1));
+ p.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();const a=x+d[0],b=y+d[1];if(a>=0&&a<9&&b>=0&&b<9)focusPoint(b*9+a);});
+ cells.push(p);g.append(p);
+}
+function display(){
+ const marked=(task===2&&success)||(task===3&&passed)?area(field,new Set(),adj9).owner:null;
+ cells.forEach((p,i)=>{if(marked?.[i])p.dataset.owned=marked[i];else delete p.dataset.owned;p.dataset.color=field[i];p.dataset.hint=String(!success&&i===hint);p.setAttribute('aria-label',p.dataset.point+', '+L.stones[field[i]]);});
+ next.hidden=!success||task===3;
+ pass.hidden=task!==3||passed;
+ score.hidden=task!==3||!passed;
+ black.hidden=white.hidden=task!==3||!passed||success;
+ practice.hidden=task!==3||!success||!canStart();
+}
+function reset(n){
+ task=n;attempts=0;success=false;passed=false;scores.forEach(p=>p.textContent='');field=new Uint8Array(81);hint=n===0?40:-1;
+ if(n===1){field[40]=2;[39,31,49].forEach(i=>field[i]=1);}
+ if(n>=2){[1,3,9,10,11,12].forEach(i=>{field[i]=1;field[80-i]=2;});}
+ document.querySelector('#lesson-count').textContent=L.steps[n];
+ document.querySelector('#lesson-title').textContent=L.titles[n];
+ document.querySelector('#lesson-instruction').textContent=L.instructions[n];
+ document.querySelector('#lesson-why').textContent=L.why[n];
+ status.textContent=''; cells.forEach((p,i)=>p.tabIndex=i===40?0:-1);display();
+}
+function choosePoint(i){
+ if(success)return;
+ if(task===3){if(!passed)status.textContent=L.passOnly;return;}
+ if(task===2){
+  if(field[i]){status.textContent=L.chooseEmpty;return;}
+  const owner=area(field,new Set(),adj9).owner[i];
+  if(owner!==1){status.textContent=owner===2?L.other:L.neutral;return;}
+  success=true;status.textContent=L.done[task];display();next.focus({preventScroll:true});return;
+ }
+ const m=move(field,i,1,new Set([pos(field)]),adj9);
+ if(m.error){status.textContent=m.error==='occupied'?L.occupied:L.wrong;return;}
+ if(task===1&&!m.takes){attempts++;hint=attempts>=2?41:-1;status.textContent=hint===41?L.hint:L.wrong;display();return;}
+ field=m.nb;success=true;status.textContent=L.done[task];display();
+ next.focus({preventScroll:true});
+}
+pass.addEventListener('click',()=>{
+ if(task!==3||passed)return;
+ passed=true;const a=area(field,new Set(),adj9);
+ const vals={b:a.stone[1],bt:a.ground[1],bs:a.black,w:a.stone[2],wt:a.ground[2],ws:a.white};
+ [L.scoreBlack,L.scoreWhite].forEach((line,i)=>{scores[i].textContent=line.replace(/\{(\w+)\}/g,(_,k)=>new Intl.NumberFormat(document.documentElement.lang).format(vals[k]));});
+ status.textContent=L.afterPass;display();black.focus({preventScroll:true});
+});
+black.addEventListener('click',()=>{if(task===3&&passed&&!success)status.textContent=L.tryWhite;});
+white.addEventListener('click',()=>{if(task!==3||!passed||success)return;success=true;status.textContent=L.win+' '+(canStart()?L.complete:L.playNote);display();(practice.hidden?document.querySelector('#lesson-return'):practice).focus({preventScroll:true});});
+practice.addEventListener('click',()=>{if(!success||task!==3||!canStart())return;size.value='9';level.value='0';match.click();start();level.dispatchEvent(new Event('change'));points[40]?.focus();});
+const badge=document.querySelector('#board-badge');
+const learnBadge=badge.cloneNode(false);learnBadge.removeAttribute('id');learnBadge.textContent='9×9 · '+L.learn;learnBadge.hidden=true;badge.after(learnBadge);
+mode.addEventListener('click',()=>{regular.hidden=true;section.hidden=false;display();badge.hidden=true;learnBadge.hidden=false;mode.setAttribute('aria-pressed','true');match.setAttribute('aria-pressed','false');section.querySelector('h2').focus();});
+match.addEventListener('click',()=>{section.hidden=true;regular.hidden=false;badge.hidden=false;learnBadge.hidden=true;mode.setAttribute('aria-pressed','false');match.setAttribute('aria-pressed','true');});
+retry.addEventListener('click',()=>{reset(task);focusPoint(40);});
+next.addEventListener('click',()=>{if(!success||task>=3)return;reset(task+1);section.querySelector('h2').focus();});
+document.querySelector('#lesson-return').addEventListener('click',()=>{match.click();match.focus();});
+reset(0);
+if(new URLSearchParams(location.search).get('mode')==='learn')mode.click();
+})();
+</script>
+</body>
+</html>
