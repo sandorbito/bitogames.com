@@ -51,7 +51,7 @@ details{margin-top:.7rem;padding:.7rem .75rem;background:#1a2221c7;border-radius
 .board[data-size="19"] .coord{font-size:clamp(.36rem,1vw,.61rem)}
 @media(max-width:680px){.board[data-size="19"] .stone{box-shadow:0 1px 2px #30201379,inset 0 -1px 1px #0005}.board[data-size="19"] .point[data-last=true] .stone::after{border-width:1px}}
 
-[hidden]{display:none!important}.lesson-copy .lesson-explain{margin:.75rem 0 0;padding:.6rem .75rem;border-left:2px solid #e8c18a;background:#e8c18a13;border-radius:0 .4rem .4rem 0}.lesson-copy .lesson-explain p{margin:.3rem 0 0;line-height:1.55}.lesson-label{display:block;color:#ffdf9a;margin:.65rem 0 .2rem}.lesson-explain strong{color:#ffdf9a}.lesson-copy #lesson-instruction{margin:.22rem 0;line-height:1.5}.lesson-score p+p{border-top:1px solid #e8c18a55;padding-top:.45rem;margin-top:.45rem}.go-switch{width:min(100%,1070px);padding:.25rem 1.3rem .6rem;margin:auto;display:flex;gap:.45rem}.go-switch button{min-width:7rem}.go-switch [aria-pressed=true]{background:#e8c18a;color:#261f16}.lesson-copy{align-self:start}.lesson-copy h2{font:500 clamp(1.7rem,4vw,2.7rem)/1.07 Georgia,serif;margin:.45rem 0}.lesson-copy:focus{outline:none}.lesson-count{color:#e8c18a;font:700 .75rem system-ui;letter-spacing:.11em}.lesson-feedback{margin:.65rem 0;color:#ffdf9a;min-height:2.55em;font-weight:650}.lesson-feedback:empty{min-height:0;margin:0}.lesson-actions{display:flex;gap:.42rem;flex-wrap:wrap;margin-top:.7rem}.lesson-actions button{padding-inline:.65rem}.point[data-hint=true] .grid-dot{position:absolute;width:55%;height:55%;border:2px solid #155858;background:#92e7d55c;border-radius:50%;z-index:2;pointer-events:none}#lesson .point[data-owned] .grid-dot{width:37%;height:37%;border-width:2px}.lesson-score{border:1px solid #e8c18a55;border-radius:.5rem;padding:.65rem .8rem;margin:.75rem 0}.lesson-score p{margin:.25rem 0}.lesson-score strong{color:#e8c18a}#lesson .board-frame{max-width:min(100%,500px)}@media(max-width:680px){.go-switch{padding:.25rem .65rem .6rem}#lesson .lesson-copy{grid-row:1}#lesson .board-frame{max-width:100%}}
+[hidden]{display:none!important}.lesson-copy .lesson-explain{margin:.75rem 0 0;padding:.6rem .75rem;border-left:2px solid #e8c18a;background:#e8c18a13;border-radius:0 .4rem .4rem 0}.lesson-copy .lesson-explain p{margin:.3rem 0 0;line-height:1.55}.lesson-label{display:block;color:#ffdf9a;margin:.65rem 0 .2rem}.lesson-explain strong{color:#ffdf9a}.lesson-copy #lesson-instruction{margin:.22rem 0;line-height:1.5}.lesson-score p+p{border-top:1px solid #e8c18a55;padding-top:.45rem;margin-top:.45rem}.go-switch{width:min(100%,1070px);padding:.25rem 1.3rem .6rem;margin:auto;display:flex;gap:.45rem}.go-switch button{min-width:7rem}.go-switch [aria-pressed=true]{background:#e8c18a;color:#261f16}.lesson-copy{align-self:start}.lesson-copy h2{font:500 clamp(1.7rem,4vw,2.7rem)/1.07 Georgia,serif;margin:.45rem 0}.lesson-copy:focus{outline:none}.lesson-count{color:#e8c18a;font:700 .75rem system-ui;letter-spacing:.11em}.lesson-feedback{margin:.65rem 0;color:#ffdf9a;min-height:2.55em;font-weight:650}.lesson-feedback:empty{min-height:0;margin:0}.lesson-actions{display:flex;gap:.42rem;flex-wrap:wrap;margin-top:.7rem}.lesson-actions button{padding-inline:.65rem}#lesson .point[data-hint=true] .grid-dot{position:absolute;width:52%;height:52%;background:#c91e32;border:2px solid #fff4e3;box-shadow:0 0 0 2px #721020;border-radius:50%;z-index:4;pointer-events:none}#lesson .point[data-owned] .grid-dot{width:37%;height:37%;border-width:2px}.lesson-score{border:1px solid #e8c18a55;border-radius:.5rem;padding:.65rem .8rem;margin:.75rem 0}.lesson-score p{margin:.25rem 0}.lesson-score strong{color:#e8c18a}#lesson .board-frame{max-width:min(100%,500px)}@media(max-width:680px){.go-switch{padding:.25rem .65rem .6rem}#lesson .lesson-copy{grid-row:1}#lesson .board-frame{max-width:100%}}
 </style>
 <body>
 <header><span class="brand">BITO GAMES</span><span class="badge" id="board-badge">9×9 · 电脑对弈</span></header>
@@ -276,7 +276,7 @@ $('#accept').addEventListener('click',()=>{if(phase!=='score')return; const s=ar
 start();
 
 (()=>{
-const L={"learn": "学习", "match": "对弈", "title": "围棋入门", "board": "9×9 练习棋盘", "steps": ["1 / 4 · 落子", "2 / 4 · 提子", "3 / 4 · 地盘", "4 / 4 · 停一手和计分"], "titles": ["放下一颗棋子", "提掉白棋", "找出黑棋的地盘", "结束对局"], "instructions": ["在任意空交叉点放下一颗黑棋。可以先试试圈出来的点。", "把黑棋放在白棋旁边唯一的空点上。", "点一下左上角被黑棋围住的空点。这次只是指出地盘，不用落子。", "点「停一手」。白方也会停一手，然后我们一起数分。"], "done": ["做对了！棋子放在了线的交叉点上。", "做对了！这颗白棋没有气了，所以被提掉了。", "标出的空点只被一方围住。双方都接触的空白区域不计分。", "答对了！白方获胜。白方额外得到 7.5 分（贴目），用来平衡黑方先行的优势。"], "wrong": "白棋还有气。请找沿线直接相邻的空点，斜着不算。", "hint": "试试白棋旁边标出来的那个点。", "occupied": "这里已经有棋子了。请找一个空交叉点。", "stones": ["空点", "黑棋", "白棋"], "next": "下一课", "retry": "重试", "back": "返回对弈", "neutral": "这片空地同时接触黑白棋，双方都不占有。请在左上角找一个被黑棋围住的空点。", "other": "这是白棋的地盘。请找被黑棋围住的空点！", "chooseEmpty": "要找的是空点，不是棋子。", "passOnly": "这道题不用落子，请点「停一手」！", "passButton": "停一手", "afterPass": "双方都停一手了。比较两个总分：谁的分数更多？", "black": "黑方", "white": "白方", "score": "黑方：{b} 颗棋子 + {bt} 个地盘点 = {bs} 分。白方：{w} 颗棋子 + {wt} 个地盘点 + 7.5 分贴目 = {ws} 分。", "tryWhite": "黑白双方的棋子和地盘都各得 8 分。白方还要加上 7.5 分贴目。再看看哪个总分更高！", "tally": "计分", "complete": "四课都完成了，试试简单难度的对局吧！", "practice": "简单难度 9×9 对局", "playNote": "你已有一盘棋在进行。点「对弈」可以回到那一局。", "tryLabel": "试一试", "whyLabel": "规则说明", "why": ["交叉点就是棋盘上两条线相交的位置。棋子放在交叉点，不放在方格中央。棋盘边上的交叉点也可以落子。", "沿着线紧挨棋子的空点叫作「气」，斜着的空点不算。堵住最后一口气，这颗棋子就要拿走。", "地盘由空点组成。如果一片空地只和一方的棋子相邻，空点就归那一方。棋盘边缘也可以当边界。如果空地同时接触黑白棋，就不属于任何一方。", "停一手就是这一回合不落子。双方连续停一手后，就开始计分。在这个游戏中，留在棋盘上的每颗棋子和自己地盘上的每个空点都值 1 分。因为黑方先下，白方最后会额外得到 7.5 分，这叫「贴目」。"], "scoreBlack": "黑方：棋子 {b} 分 + 地盘 {bt} 分 = {bs} 分。", "scoreWhite": "白方：棋子 {w} 分 + 地盘 {wt} 分 + 额外 7.5 分（贴目）= {ws} 分。", "win": "答对了！白方 15.5 分，黑方 8 分，白方获胜。"};
+const L={"learn":"学习","match":"对弈","title":"围棋入门","board":"9×9 练习棋盘","steps":["1 / 4 · 落子","2 / 4 · 提子","3 / 4 · 地盘","4 / 4 · 停一手和计分"],"titles":["放下一颗棋子","提掉白棋","找出黑棋的地盘","结束对局"],"instructions":["在空交叉点放下一颗黑棋。红点标出了一个可以开始的位置。","把黑棋放在白棋旁的红点上。那是这颗白棋的最后一口气。","点击黑棋之间的红点。这一步只指出领地，不落子。","点「停一手」。白方也会停一手，然后我们一起数分。"],"done":["做对了！棋子放在了线的交叉点上。","做对了！这颗白棋没有气了，所以被提掉了。","标出的空点只被一方围住。双方都接触的空白区域不计分。","答对了！白方获胜。白方额外得到 7.5 分（贴目），用来平衡黑方先行的优势。"],"wrong":"白棋还有气。请找沿线直接相邻的空点，斜着不算。","hint":"试试白棋旁边标出来的那个点。","occupied":"这里已经有棋子了。请找一个空交叉点。","stones":["空点","黑棋","白棋"],"next":"下一课","retry":"重试","back":"返回对弈","neutral":"这片空地同时接触黑白棋，双方都不占有。请在左上角找一个被黑棋围住的空点。","other":"这是白棋的地盘。请找被黑棋围住的空点！","chooseEmpty":"要找的是空点，不是棋子。","passOnly":"这道题不用落子，请点「停一手」！","passButton":"停一手","afterPass":"双方都停一手了。比较两个总分：谁的分数更多？","black":"黑方","white":"白方","score":"黑方：{b} 颗棋子 + {bt} 个地盘点 = {bs} 分。白方：{w} 颗棋子 + {wt} 个地盘点 + 7.5 分贴目 = {ws} 分。","tryWhite":"黑白双方的棋子和地盘都各得 8 分。白方还要加上 7.5 分贴目。再看看哪个总分更高！","tally":"计分","complete":"四课都完成了，试试简单难度的对局吧！","practice":"简单难度 9×9 对局","playNote":"你已有一盘棋在进行。点「对弈」可以回到那一局。","tryLabel":"试一试","whyLabel":"规则说明","why":["交叉点就是棋盘上两条线相交的位置。棋子放在交叉点，不放在方格中央。棋盘边上的交叉点也可以落子。","沿着线紧挨棋子的空点叫作「气」，斜着的空点不算。堵住最后一口气，这颗棋子就要拿走。","地盘由空点组成。如果一片空地只和一方的棋子相邻，空点就归那一方。棋盘边缘也可以当边界。如果空地同时接触黑白棋，就不属于任何一方。","停一手就是这一回合不落子。双方连续停一手后，就开始计分。在这个游戏中，留在棋盘上的每颗棋子和自己地盘上的每个空点都值 1 分。因为黑方先下，白方最后会额外得到 7.5 分，这叫「贴目」。"],"scoreBlack":"黑方：棋子 {b} 分 + 地盘 {bt} 分 = {bs} 分。","scoreWhite":"白方：棋子 {w} 分 + 地盘 {wt} 分 + 额外 7.5 分（贴目）= {ws} 分。","win":"答对了！白方 15.5 分，黑方 8 分，白方获胜。","mark":"红点，提示位置"};
 const section=document.querySelector('#lesson');
 const regular=document.querySelector('#regular-go');
 const g=document.querySelector('#lesson-grid'), status=document.querySelector('#lesson-feedback');
@@ -301,7 +301,7 @@ for(let i=0;i<81;i++){
 }
 function display(){
  const marked=(task===2&&success)||(task===3&&passed)?area(field,new Set(),adj9).owner:null;
- cells.forEach((p,i)=>{if(marked?.[i])p.dataset.owned=marked[i];else delete p.dataset.owned;p.dataset.color=field[i];p.dataset.hint=String(!success&&i===hint);p.setAttribute('aria-label',p.dataset.point+', '+L.stones[field[i]]);});
+ cells.forEach((p,i)=>{if(marked?.[i])p.dataset.owned=marked[i];else delete p.dataset.owned;p.dataset.color=field[i];p.dataset.hint=String(!success&&i===hint);p.setAttribute('aria-label',p.dataset.point+', '+L.stones[field[i]]+(!success&&i===hint?', '+L.mark:''));});
  next.hidden=!success||task===3;
  pass.hidden=task!==3||passed;
  score.hidden=task!==3||!passed;
@@ -309,14 +309,15 @@ function display(){
  practice.hidden=task!==3||!success||!canStart();
 }
 function reset(n){
- task=n;attempts=0;success=false;passed=false;scores.forEach(p=>p.textContent='');field=new Uint8Array(81);hint=n===0?40:-1;
+ task=n;attempts=0;success=false;passed=false;scores.forEach(p=>p.textContent='');field=new Uint8Array(81);hint=n===0?40:n===1?41:-1;
  if(n===1){field[40]=2;[39,31,49].forEach(i=>field[i]=1);}
  if(n>=2){[1,3,9,10,11,12].forEach(i=>{field[i]=1;field[80-i]=2;});}
+ if(n===2){const owned=area(field,new Set(),adj9).owner;hint=field.findIndex((value,i)=>!value&&owned[i]===1);}
  document.querySelector('#lesson-count').textContent=L.steps[n];
  document.querySelector('#lesson-title').textContent=L.titles[n];
  document.querySelector('#lesson-instruction').textContent=L.instructions[n];
  document.querySelector('#lesson-why').textContent=L.why[n];
- status.textContent=''; cells.forEach((p,i)=>p.tabIndex=i===40?0:-1);display();
+ status.textContent=''; cells.forEach((p,i)=>p.tabIndex=i===(hint<0?40:hint)?0:-1);display();
 }
 function choosePoint(i){
  if(success)return;
@@ -329,7 +330,7 @@ function choosePoint(i){
  }
  const m=move(field,i,1,new Set([pos(field)]),adj9);
  if(m.error){status.textContent=m.error==='occupied'?L.occupied:L.wrong;return;}
- if(task===1&&!m.takes){attempts++;hint=attempts>=2?41:-1;status.textContent=hint===41?L.hint:L.wrong;display();return;}
+ if(task===1&&!m.takes){attempts++;status.textContent=L.hint;display();return;}
  field=m.nb;success=true;status.textContent=L.done[task];display();
  next.focus({preventScroll:true});
 }
