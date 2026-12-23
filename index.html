@@ -1005,6 +1005,21 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
 .sz-project{max-width:40rem;padding:1.2rem 1.4rem;background:#22291f;border:1px solid #776044;border-radius:12px}
 .sz-project h2{margin:.35rem 0;font:500 2rem Georgia,serif}.sz-project p{color:#e1caaa}
 .sz-nile-open{display:inline-flex;align-items:center;min-height:44px;background:#d3ac71;color:#201c13;padding:.5rem .85rem;border-radius:.55rem;font-weight:700;text-decoration:none}.sz-nile-open:hover{background:#efd099}.sz-nile-open:focus-visible{outline:2px solid #fff0bd;outline-offset:3px}.bito-start-links{width:min(1120px,calc(100% - 1.5rem));margin:0 auto 1.15rem;display:flex;flex-wrap:wrap;gap:.55rem}.bito-start-links a{display:inline-flex;align-items:center;text-decoration:none}
+/* BITO Műhely – fourth universe, preview only */
+@media(min-width:860px){#view-landing .universe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#view-landing .universe-card--szikra{grid-column:auto;width:auto;justify-self:stretch}
+#view-landing .universe-card--muhely{cursor:default;min-width:0}
+#view-landing .universe-card--muhely:hover{transform:none}
+.mh-banner{display:block;width:100%;aspect-ratio:2.08;position:relative;clip-path:url(#mh-shape);background:#141311;overflow:hidden;font-family:Georgia,serif;text-align:left;color:#f6e6d2}
+#view-landing .mh-banner img{width:100%;height:100%;object-fit:cover;object-position:72% 55%;filter:saturate(.8)}
+.mh-banner:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0e0d0cf2 1%,#0e0d0c80 40%,transparent 70%)}
+.mh-banner-text{position:absolute;left:8%;top:50%;transform:translateY(-40%);z-index:2;display:grid;gap:3px;max-width:84%}
+.mh-banner-text small{color:#d9a068;font:700 clamp(7px,.8vw,10px) var(--font-mono);letter-spacing:.13em}
+.mh-banner-text strong{font:500 clamp(26px,4vw,47px)/.95 Georgia,serif}
+.mh-banner-text span{font-size:clamp(10px,1vw,13px)}
+.universe-card--muhely .universe-cta{color:#e3a46a}
+#view-landing .universe-card--muhely:hover .universe-cta{transform:none;text-shadow:none}
+.mh-status{letter-spacing:.10em}
 </style>
 </head>
 <body data-view="landing">
@@ -1153,6 +1168,11 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
             <span class="universe-cta" data-i18n="sz.enter">Szikra felfedezése →</span>
             <span class="universe-tagline" data-i18n="sz.tag">Játékok kíváncsi gondolkodóknak</span>
           </button>
+          <article class="universe-card universe-card--muhely" aria-labelledby="mh-title">
+            <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="mh-shape" clipPathUnits="objectBoundingBox"><path d="M.97 0H.167C.125 0 .111 .146 .069 .146H.026Q0 .146 0 .214V.929Q0 1 .026 1H.972Q1 1 1 .929V.071Q1 0 .97 0Z"/></clipPath></defs></svg><span class="mh-banner"><img src="assets/classics/muhely.webp" alt="" width="1672" height="941" loading="lazy" decoding="async"><span class="mh-banner-text"><small>BITO GAMES</small><strong id="mh-title" data-i18n="mh.title">Műhely</strong><span data-i18n="mh.subtitle">Szerelj, építs, tanulj</span></span><svg class="sz-outline" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M.97 0H.167C.125 0 .111 .146 .069 .146H.026Q0 .146 0 .214V.929Q0 1 .026 1H.972Q1 1 1 .929V.071Q1 0 .97 0Z" fill="none" stroke="#b9773f" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></span>
+            <span class="universe-cta mh-status" data-i18n="mh.status">Hamarosan</span>
+            <span class="universe-tagline" data-i18n="mh.tag">Gépek, alkatrészek, kézzel fogható tudás</span>
+          </article>
         </div>
       </section>
 
@@ -1380,6 +1400,10 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "sz.subtitle":"Play and learn",
         "sz.enter":"Explore Szikra →",
         "sz.tag":"Games for curious minds",
+        "mh.title":"Workshop",
+        "mh.subtitle":"Build, fix, learn",
+        "mh.status":"Coming soon",
+        "mh.tag":"Machines, parts and hands-on know-how",
         "sz.intro":"Ask questions, look for clues and make your own decisions.",
         "sz.nile":"Nile", "sz.nileTrial": "Playable preview", "sz.nilePlay": "Play Nile",
         "sz.nileDesc":"An ancient Egyptian card game: look for clues, compare explanations and decide.",
@@ -1458,6 +1482,10 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "sz.subtitle":"Tanulj és játssz",
         "sz.enter":"Szikra felfedezése →",
         "sz.tag":"Játékok kíváncsi gondolkodóknak",
+        "mh.title":"Műhely",
+        "mh.subtitle":"Szerelj, építs, tanulj",
+        "mh.status":"Hamarosan",
+        "mh.tag":"Gépek, alkatrészek, kézzel fogható tudás",
         "sz.intro":"Játékok, amelyekben kérdezel, nyomokat keresel, és döntesz.",
         "sz.nile":"Nílus", "sz.nileTrial": "Játszható próba", "sz.nilePlay": "Nílus indítása",
         "sz.nileDesc":"Egy ókori egyiptomi kártyajáték: keress nyomokat, vesd össze a magyarázatokat, és dönts.",
@@ -1533,6 +1561,10 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "sz.subtitle":"边玩边学",
         "sz.enter":"探索 Szikra →",
         "sz.tag":"给好奇心的游戏",
+        "mh.title":"工坊",
+        "mh.subtitle":"动手组装，边做边学",
+        "mh.status":"即将推出",
+        "mh.tag":"机器、零件与动手实践",
         "sz.intro":"提出问题、寻找线索，再做出自己的决定。",
         "sz.nile":"尼罗河", "sz.nileTrial": "可玩预览", "sz.nilePlay": "开始游戏",
         "sz.nileDesc":"一款古埃及主题的卡牌游戏：寻找线索、比较解释，再做出决定。",
