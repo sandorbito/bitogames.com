@@ -690,13 +690,18 @@ $("ki").onclick = () => {
   const rank = map.countries.map((c, i) => [g.own[i].length, i]).filter((x) => x[0]).sort((a, b) => b[0] - a[0]), pos = rank.findIndex((x) => x[1] === me()) + 1;
   say("Dominium 2060", `<p class="cim">${szo("A legnagyobb országok")}</p>${rank.slice(0, 6).map(([n, i]) => row(flagImg(i) + esc(nameOf(i)), `${szo("{0} terület", n)}`)).join(``)}${pos > 6 ? row(`${szo("{0} ({1}. hely)", esc(nameOf(me())), pos)}`, `${szo("{0} terület", rank[pos - 1][0])}`) : ``}
     <p class="cim">${szo("Nyelv")}</p>${langButtons()}<p class="cim">${szo("Így játszd")}</p><ol><li>${szo("Koppints egy saját városodra, és toborozz katonákat.")}</li><li>${szo("Koppints egy szomszéd országra, és indokold meg a háborút.")}</li><li>${szo("Ha kész az indoklás, üzenj hadat.")}</li><li>${szo("Koppints a seregedre, nyomd meg a Sereg küldése gombot, aztán a célt.")}</li><li>${szo("Ha a város védtelen, pár nap alatt a tiéd lesz. A saját városaidban is hagyj őrséget!")}</li></ol>
-    <p class="megj">${szo("Cél: a világ területeinek fele. A játék magától ment ezen az eszközön. Térkép: Natural Earth. Hegyek helye: Terrain Tiles (SRTM, GMTED2010, ETOPO1, GEBCO). Zászlók: flag-icons. 3D: Three.js.")}</p>`, [[szo("Vissza"), () => setSpeed(was)], [szo("Szín és zászló"), () => { lookAt = me(); win = "kinezet"; more = false; }], ...(secret ? [[szo("Csalókódok"), openSecret]] : []), [szo("Új játék"), chooseCountry]]);
+    <p class="megj">${szo("Cél: a világ területeinek fele. A játék magától ment ezen az eszközön. Térkép: Natural Earth. Hegyek helye: Terrain Tiles (SRTM, GMTED2010, ETOPO1, GEBCO). Zászlók: flag-icons. 3D: Three.js.")}</p>`, [[szo("Vissza"), () => setSpeed(was)], [szo("Szín és zászló"), () => { lookAt = me(); win = "kinezet"; more = false; }], ...(secret ? [[szo("Csalókódok"), openSecret]] : []), [szo("Új játék"), chooseCountry], [szo("Kilépés"), leave]]);
 };
+$("kilep").onclick = () => { if (choosing || !g) return leave(); const was = speed; setSpeed(0); say(szo("Kilépés"), `<p>${szo("A játékod el van mentve ezen az eszközön. A nyitóképen a Folytatás gombbal mehetsz tovább.")}</p>`, [[szo("Maradok"), () => setSpeed(was)], [szo("Kilépek"), leave]]); };
 
 // ---------- start, save, loop
 function save() { if (g && !choosing && !g.s.over) try { localStorage.setItem(SAVE, JSON.stringify({ n: map.terr.length, a: map.arcs.length, s: g.s })); } catch { /* private window: play without saving */ } }
 function saved() { try { const d = JSON.parse(localStorage.getItem(SAVE)); return d && d.n === map.terr.length && d.a === map.arcs.length && [2, 3, 4, 5, 6].includes(d.s.v) ? d.s : null; } catch { return null; } }
 function open() { $("nyito").hidden = true; $("jatek").hidden = false; }
+function offerSaved() { $("folytat").hidden = !saved(); }
+function leave() { // back to the first picture; the game waits there under "Folytatás"
+  save(); setSpeed(0); setOrder(null); setWalk(false); choosing = listing = more = false; g = null; win = ``; sel = -1; shown = ``; document.body.classList.remove("valaszt", "nyitva"); $("lap").hidden = true; $("hirek").innerHTML = ``; $("jatek").hidden = true; $("nyito").hidden = false; offerSaved();
+}
 function chooseCountry() {
   save(); setWalk(false); board.boss.show = false; choosing = true; win = ``; more = listing = false; g = null; sel = -1; setSpeed(0); setOrder(null); shown = ``; open(); document.body.classList.add("valaszt"); $("hirek").innerHTML = ``;
   rebuild(); lettering(); cities(); Object.assign(view, { x: 20, z: -120, d: board.maxD, yaw: 0 }); flyTo(70, -190, W < 820 ? 330 : 300, 2.4); panel();
@@ -729,8 +734,8 @@ try {
   const bar = $("ujJatek"), word = bar.textContent; bar.disabled = true; bar.textContent = szo("Töltés…");
   try { board = await createBoard(cv, map, { phone: small, onProgress: (p) => { bar.textContent = `${szo("Töltés… {0}%", Math.round(p * 100))}`; } }); } catch (e) { console.error(e); throw new Error("3D"); }
   view = board.view; board.onFlag = (c) => { const i = flag(c); if (i.complete && i.naturalWidth) board.setFlag(c, i); }; $("jatek").hidden = false; resize(); rebuild(); lettering(); cities(); await new Promise((r) => setTimeout(r, 30)); board.warm(); $("jatek").hidden = true; bar.disabled = false; bar.textContent = word; resize(); addEventListener("resize", resize);
-  $("ujJatek").onclick = chooseCountry; const s = saved();
-  if (s) { $("folytat").hidden = false; $("folytat").onclick = () => { const again = saved(); if (again) { g = M.loadGame(map, again); level = again.level; enter(); } }; }
+  $("ujJatek").onclick = chooseCountry; offerSaved();
+  $("folytat").onclick = () => { const again = saved(); if (again) { g = M.loadGame(map, again); level = again.level; enter(); } };
   window.nova = { get g() { return g; }, map, view, M, Pol, Ex, Fl, board, setWalk, boss: board.boss, stopFly() { fly = null; }, screen: (t) => pos(t) };
   requestAnimationFrame(loop);
 } catch (e) { $("hiba").hidden = false; $("hiba").textContent = e.message === "3D" ? szo("A 3D tábla nem indult el. Frissítsd az oldalt, vagy próbáld újabb böngészőben.") : szo("Nem sikerült betölteni a térképet. Frissítsd az oldalt."); console.error(e); }

@@ -104,3 +104,4 @@ dialog { --k: 18px; width: min(480px, calc(100vw - 24px)); max-height: calc(100d
 :lang(zh) body, :lang(zh) button, :lang(zh) input, :lang(zh) select { font-family: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
 :lang(zh) :is(h2, h3, .fo, #ki, .ado b, .kie b):not([lang="hu"], [lang="en"]) { font-family: "Exo 2", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-style: normal; font-weight: 700; }
 #ablak { color-scheme: dark; }
+.cimlap .megj a { color: var(--ice); display: inline-block; padding: 12px 0; }
