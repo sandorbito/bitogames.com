@@ -986,11 +986,14 @@ body:is([data-view=nova],[data-view=pixel]) .site-footer{background:#161b16;bord
   .dm-txt small{font:600 13px 'IBM Plex Sans',sans-serif;letter-spacing:.12em;color:#6fe9ff}
   .dm-txt h3{margin:10px 0 0;font:italic 800 clamp(30px,4.6vw,54px)/.98 'Exo 2',sans-serif;letter-spacing:-.01em}
   .dm-txt h3 b{display:block;color:#e9c46a;font-weight:800}
-  .dm-txt p{margin:16px 0 22px;font-size:18px;line-height:1.4;color:#c3d2e8;max-width:15em}
+  .dm-txt p{font-family:'IBM Plex Sans','PingFang SC','Microsoft YaHei',sans-serif;margin:16px 0 22px;font-size:18px;line-height:1.4;color:#c3d2e8;max-width:15em}
   .dm-go{display:inline-block;padding:14px 24px;background:#e9c46a;color:#1a1405;font:700 18px 'Exo 2',sans-serif;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
   @media(max-width:700px){.dm-card img{aspect-ratio:1.12;object-position:74% 50%}.dm-txt{position:static;transform:none;width:auto;padding:18px 20px 22px}.dm-txt h3{font-size:36px}.dm-txt h3 b{display:inline}.dm-txt p{font-size:16px;margin:10px 0 16px;max-width:none}.dm-go{display:block;text-align:center}}
   @media(prefers-reduced-motion:reduce){.dm-card img{transition:none}.dm-card:hover img{transform:none}}
   @media(max-width:570px){.dm-card{width:calc(100% - 1.5rem)}}
+  .dm-card--home{width:min(1120px,calc(100% - 3rem));margin:0 auto 2.45rem}
+  @media(min-width:701px){.dm-card--home img{aspect-ratio:2.2;object-position:50% 60%}}
+  @media(max-width:570px){.dm-card--home{width:calc(100% - 1.5rem)}}
 #view-nova{overflow-x:clip}
 #view-nova #nv-stars{width:100%;height:100%}
 @media(max-width:570px){#view-nova .nv-topbar{flex-wrap:wrap;row-gap:.3rem}#view-nova .nv-topbar>*{max-width:100%;white-space:normal}}
@@ -1152,6 +1155,16 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
 </div></dialog>
 
 
+        <a class="dm-card dm-card--home" href="dominium/" data-game-id="dominium-2060">
+          <img src="dominium/nyito.webp" alt="" width="1672" height="941" loading="lazy" decoding="async" />
+          <div class="dm-txt">
+            <small data-i18n="nova.dm.world">NOVA UNIVERSE</small>
+            <h3>Dominium <b>2060</b></h3>
+            <p data-i18n="nova.dm.text">One board. 197 countries. Conquer, trade, build.</p>
+            <span class="dm-go" data-i18n="nova.dm.go">Enter the game</span>
+          </div>
+        </a>
+
 <section class="about" id="about">
         <h2 class="section-title" data-i18n="about.title">A BITO Gamesről</h2>
         <div class="about-content">
@@ -1239,7 +1252,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
           <h2 id="nv-games-title" class="nv-section-title"><span class="nv-slash">//</span> <span data-i18n="nova.games.title">SIMULATIONS</span></h2>
           <p class="nv-section-sub" data-i18n="nova.games.sub">Systemic sandboxes, built native. Cross-platform — always native.</p>
         </div>
-        <a class="dm-card" id="dm-card" href="dominium/" data-game-id="dominium-2060">
+        <a class="dm-card" href="dominium/" data-game-id="dominium-2060">
           <img src="dominium/nyito.webp" alt="" width="1672" height="941" loading="lazy" decoding="async" />
           <div class="dm-txt">
             <small data-i18n="nova.dm.world">NOVA UNIVERSE</small>
@@ -1703,7 +1716,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
     }
 
     function renderNova(){
-      var dm = document.getElementById('dm-card'); if(dm) dm.href = 'dominium/?lang=' + currentLang;
+      document.querySelectorAll('.dm-card').forEach(function(a){ a.href = 'dominium/?lang=' + currentLang; });
       var grid = document.getElementById('nv-game-grid');
       if(!grid) return;
       grid.innerHTML = GAMES.nova.map(function(g, i){
