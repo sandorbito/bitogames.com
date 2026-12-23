@@ -1,0 +1,106 @@
+/* Dominium 2060. Look: Aphrodité's plan (dizajn/DIZAJNTERV.md): navy plates with two cut corners, gold for the one main action. */
+:root { --p: #0f1a2ef2; --mely: #0d1729; --sor: #1a2944; --gomb: #24375a; --ice: #e8f0ff; --st: #a9bad3; --cy: #6fe9ff; --go: #e9c46a; --re: #ff7a6b; --gr: #7ddc8a; --also: calc(76px + env(safe-area-inset-bottom)); --fel: max(10px, env(safe-area-inset-top)); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: #05070d; color: var(--ice); overflow: hidden; overscroll-behavior: none; }
+body, button, input, dialog { font: 400 15px/1.3 "IBM Plex Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+button { --k: 7px; min-height: 48px; padding: 8px 16px; border: 0; background: var(--gomb); color: var(--ice); font-weight: 600; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.v, button, dialog, #lap { clip-path: polygon(var(--k) 0, 100% 0, 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, 0 100%, 0 var(--k)); }
+.v { --k: 7px; background: var(--p); }
+button:hover:not(:disabled) { filter: brightness(1.12); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--cy); outline-offset: -3px; } canvas:focus-visible { outline: none; }
+button:disabled { opacity: .45; cursor: default; }
+button.fo { --k: 9px; background: var(--go); color: #1a1405; font: 800 16px/1.2 "Exo 2", sans-serif; }
+button.haboru { --k: 9px; background: #b83a2e; color: #fff; font: 800 16px/1.2 "Exo 2", sans-serif; }
+.zaszlo { width: 24px; height: 17px; object-fit: cover; border-radius: 2px; vertical-align: -3px; margin-right: 8px; flex: none; }
+
+#nyito { position: fixed; inset: 0; z-index: 10; background: #060c1e; }
+#nyito img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cimlap { position: absolute; left: max(6vw, 24px); top: 50%; transform: translateY(-54%); width: min(480px, 40vw); }
+.cimlap > p { margin: 0; color: var(--cy); font-weight: 600; }
+.cimlap h1 { margin: 12px 0 0; font: italic 800 clamp(46px, 6.4vw, 104px)/.95 "Exo 2", sans-serif; letter-spacing: -.01em; } .cimlap h1 b { display: block; color: var(--go); }
+.cimlap .intro { margin: 20px 0 28px; font-weight: 400; font-size: clamp(17px, 1.6vw, 22px); color: #c3d2e8; max-width: 17em; }
+.kezdes { display: flex; flex-wrap: wrap; gap: 12px; } .kezdes button { min-height: 56px; padding: 10px 30px; font-size: 19px; } .kezdes button + button:not(:only-child) { background: var(--gomb); color: var(--ice); } .kezdes [hidden] + button { background: var(--go) !important; color: #1a1405 !important; }
+
+#jatek { position: fixed; inset: 0; }
+#terkep { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; } #terkep.cel { cursor: crosshair; }
+#jelek { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#fent { position: absolute; top: var(--fel); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; pointer-events: none; }
+#fent > * { pointer-events: auto; min-width: 0; }
+#ki { grid-column: span 3; display: flex; align-items: center; padding: 0 11px; font: 800 17px/1 "Exo 2", sans-serif; text-align: left; border-bottom: 2px solid var(--go); background: linear-gradient(90deg, #1c3a6e, #0f1a2ef2); } #ki b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; } #ki .zaszlo { width: 30px; height: 21px; }
+#ido { grid-column: span 3; display: flex; align-items: center; justify-content: space-between; padding-left: 11px; font-weight: 600; font-size: 14px; white-space: nowrap; } #tempo { width: 52px; padding: 0; clip-path: none; font-size: 16px; } #tempo[aria-pressed=true] { background: var(--go); color: #1a1405; } #seb { display: none; }
+.kincs { grid-column: span 2; min-height: 44px; display: flex; align-items: center; gap: 7px; padding: 0 9px; white-space: nowrap; } .kincs .i { color: var(--c); width: 19px; height: 19px; } .kincs span { overflow: hidden; text-overflow: ellipsis; } .kincs small { display: none; color: var(--gr); font-size: 13px; } .kincs small.le { color: var(--re); }
+#hirek { position: absolute; top: calc(var(--fel) + 104px); left: 50%; transform: translateX(-50%); margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; justify-items: center; width: max-content; max-width: calc(100vw - 24px); }
+#hirek li { padding: 7px 16px; background: var(--p); font-size: 14px; font-weight: 600; cursor: pointer; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); animation: be .2s ease-out; } #hirek li.jo { color: var(--gr); } #hirek li.rossz { color: #ffb0a5; }
+#bal { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: calc(var(--also) + 116px); display: grid; gap: 8px; } #bal button { width: 52px; height: 52px; padding: 0; display: grid; place-items: center; } #bal .nagyit { display: none; } #bal .i { width: 26px; height: 26px; } #setal[aria-pressed=true] { background: var(--go); color: #1a1405; }
+#kar { position: absolute; right: 18px; bottom: calc(var(--also) + 118px); width: 132px; height: 132px; border-radius: 50%; background: #0f1a2ec0; border: 3px solid var(--go); touch-action: none; display: grid; place-items: center; } #kar i { width: 54px; height: 54px; border-radius: 50%; background: var(--go); pointer-events: none; }
+#nav { position: absolute; left: 0; right: 0; bottom: 0; height: var(--also); padding: 0 6px env(safe-area-inset-bottom); background: #0b1428; border-top: 2px solid var(--go); display: grid; grid-template-columns: repeat(4, 1fr); } #nav button { display: grid; justify-items: center; align-content: center; gap: 4px; padding: 0; background: none; color: var(--st); font-size: 13px; } #nav .i { width: 24px; height: 24px; } #nav [aria-pressed=true] { color: var(--go); }
+.valaszt :is(#fent, #nav, #bal) { display: none; } .valaszt { --also: env(safe-area-inset-bottom); }
+
+/* the card of the touched territory */
+#lap.kartya, #sav { position: absolute; left: 12px; right: 12px; bottom: calc(var(--also) + 10px); display: flex; align-items: center; gap: 10px; padding: 11px 12px 11px 16px; margin: 0; --k: 9px; }
+.valaszt .kartya { flex-wrap: wrap; } .kartya { animation: be .16s ease-out; } .kartya > button { padding: 8px 14px; } .kartya .szoveg { padding: 0; flex: 1 1 120px; min-width: 0; }
+.szoveg { padding: 0; background: none; clip-path: none; text-align: left; font-weight: 400; min-height: 0; color: var(--ice); } .szoveg h3 { margin: 0 0 2px; font: 800 20px/1.2 "Exo 2", sans-serif; } .szoveg span, .szoveg small { display: block; font-size: 13px; line-height: 1.45; color: var(--st); } .szoveg .zaszlo { width: 18px; height: 13px; margin-right: 6px; vertical-align: -2px; } .szoveg h3 .zaszlo { width: 28px; height: 20px; }
+.kartya .tobb { width: 48px; padding: 0; display: grid; place-items: center; }
+.szint { flex-basis: 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; } .szint button { padding: 4px 2px; font-size: 14px; background: var(--sor); } .szint [aria-pressed=true], .szint button[aria-pressed=true] { background: #1c3a6e; color: var(--go); }
+#sav { justify-content: space-between; font-weight: 600; border-left: 4px solid var(--go); }
+
+/* windows from below */
+#lap.ablakos { --k: 22px; position: absolute; left: 0; right: 0; bottom: var(--also); max-height: calc(100dvh - var(--also) - var(--fel) - 110px); overflow: auto; overscroll-behavior: contain; padding: 18px 14px 16px; background: #0d1729fa; animation: fel .2s ease-out; scrollbar-width: thin; scrollbar-color: #40557c transparent; }
+.valaszt #lap.ablakos { top: calc(var(--fel) + 34px); max-height: none; }
+#lap h2, dialog h2 { margin: 0 58px 10px 0; font: italic 800 25px/1.2 "Exo 2", sans-serif; text-wrap: balance; } #lap.ablakos h2::after, dialog h2::after { content: ""; display: block; height: 2px; margin: 12px -58px 0 0; background: var(--go); }
+.kie { margin: 0 0 10px; color: var(--st); }
+.bezar { position: absolute; top: 12px; right: 14px; min-width: 48px; padding: 0 12px; display: grid; place-items: center; }
+.sor { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid #24375a; } .sor span { color: var(--st); } .sor b { text-align: right; font-weight: 600; } .sor .csillag { color: var(--go); } .csillag i { color: #40557c; font-style: normal; }
+.gombok { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; } .gombok button { flex: 1 1 auto; } .gombok button small { display: block; font: 400 13px/1.3 "IBM Plex Sans", sans-serif; opacity: .85; } .epit button { flex-basis: 30%; padding: 8px; }
+.cim { margin: 16px 0 6px; font-size: 14px; color: var(--st); font-weight: 600; } .megj { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--st); }
+.ln { --k: 7px; width: 100%; display: grid; align-items: center; gap: 12px; margin-bottom: 7px; padding: 9px 14px; min-height: 62px; background: var(--sor); text-align: left; font-weight: 400; font-size: 16px; clip-path: polygon(var(--k) 0, 100% 0, 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, 0 100%, 0 var(--k)); } .ln b { font-weight: 600; } .ln small { display: block; font-size: 13px; color: var(--st); } .ln .zaszlo { width: 40px; height: 28px; margin: 0; }
+.ln.a { grid-template-columns: 28px 1fr auto; } .ln.a > .i { color: var(--go); width: 28px; height: 28px; } .ln .jobb { text-align: right; } .ln s { display: block; height: 6px; margin-top: 8px; background: #060b16; } .ln u { display: block; height: 100%; background: var(--gr); } .ln.k { grid-template-columns: 40px 1fr auto; } .ln.v2 { grid-template-columns: 40px 1fr; min-height: 54px; }
+#keres { width: 100%; height: 48px; padding: 0 14px; margin: 4px 0 10px; background: #060b16; color: var(--ice); border: 0; font-size: 16px; }
+.aruk { width: 100%; border-collapse: separate; border-spacing: 0 6px; } .aruk th { font-weight: 400; font-size: 13px; color: var(--st); } .aruk th, .aruk td { text-align: right; padding: 0 0 0 8px; white-space: nowrap; } .aruk td { background: var(--sor); height: 58px; } .aruk :is(th, td):first-child { text-align: left; padding-left: 46px; position: relative; } .aruk :is(th, td):last-child { padding-right: 12px; } .aruk small { display: block; font-size: 13px; color: var(--st); } .aruk td .i { position: absolute; left: 12px; top: 18px; } .aruk b { font-weight: 600; }
+.aruk tr:nth-child(1) .i { color: #a9cf5a; } .aruk tr:nth-child(2) .i { color: #ffd86b; } .aruk tr:nth-child(3) .i { color: var(--st); } .aruk tr:nth-child(4) .i { color: #ee9a4d; } .aruk tr:nth-child(5) .i { color: var(--cy); }
+.fel { color: var(--gr); } .le, .ln small.le { color: var(--re); } .tanacs { margin: 8px 0; }
+.elo { display: flex; gap: 16px; align-items: center; } .elo img { width: 128px; height: 96px; object-fit: cover; border: 2px solid var(--go); } .elo b { font: 800 19px "Exo 2", sans-serif; }
+.szinek { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 5px; } .szinek button { min-height: 44px; padding: 0; clip-path: none; border-radius: 4px; } .szinek [aria-pressed=true] { box-shadow: inset 0 0 0 3px #0d1729, 0 0 0 3px var(--go); } .sor2 { grid-template-columns: 30px repeat(11, minmax(24px, 1fr)); align-items: center; margin-bottom: 6px; } .sor2 span { font-size: 13px; color: var(--st); }
+.szinv { display: block; min-height: 44px; border-radius: 4px; background: conic-gradient(#e2594e, #f0b22e, #5fb045, #2fb596, #4f97de, #9a72d2, #e2594e); overflow: hidden; } .szinv input { width: 100%; height: 44px; opacity: 0; cursor: pointer; } .szinv:focus-within { outline: 3px solid var(--cy); }
+.mintak { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; } .mintak button { padding: 4px; background: var(--sor); clip-path: none; border-radius: 4px; } .mintak canvas { display: block; width: 100%; height: auto; } .mintak [aria-pressed=true] { background: var(--go); }
+.ln.cs { grid-template-columns: 1fr auto; } .ln.cs[aria-pressed=true] { background: #1c3a6e; color: var(--go); }
+.aruk tr[data-act] { cursor: pointer; } .aruk tr[data-act] td:first-child { position: relative; } .arugomb { position: absolute; inset: 0; min-height: 0; padding: 0; background: none; clip-path: none; } .aruk tr.nyit td { background: #1c3a6e; } .aruk tr.bov td { height: auto; padding: 0 0 8px; background: none; white-space: normal; } .bov .gombok { margin: 0; } .bov button { flex: 1 1 100%; }
+.viszony { width: 100%; background: var(--sor); text-align: left; font-weight: 400; margin-bottom: 8px; } .viszony i { display: block; position: relative; height: 8px; margin-top: 8px; background: linear-gradient(90deg, #b83a2e, #40557c 50%, #4c9a58); } .viszony u { position: absolute; top: -4px; width: 5px; height: 16px; margin-left: -2px; background: #fff; }
+.ln.cs:disabled { opacity: .6; } #ablak .gombok button { flex: 1 1 100%; } #ablak .gombok button:nth-child(-n+2):nth-last-child(-n+2) { flex: 1 1 40%; }
+.ln.ceg { grid-template-columns: 1fr 60px auto; } .ln.ceg em { font-style: normal; color: var(--go); } .szikra { width: 60px; height: 26px; } .szikra polyline { fill: none; stroke: var(--st); stroke-width: 1.6; stroke-linejoin: round; } .ln.ceg2[aria-pressed=true] { background: #1c3a6e; } .hir { cursor: default; } button.hir { cursor: pointer; }
+.grafikon { position: relative; margin: 4px 0 8px; background: var(--mely); touch-action: pan-y; } .grafikon svg { display: block; width: 100%; } .grafikon text { fill: var(--st); font-size: 12px; } .grafikon .ma { fill: var(--ice); font-weight: 600; } .racs { stroke: #24375a; } .terulet { fill: var(--cy); opacity: .1; } .vonal { fill: none; stroke: var(--cy); stroke-width: 2; stroke-linejoin: round; } .szal { stroke: var(--st); } .most { fill: var(--cy); stroke: var(--mely); stroke-width: 2; } .grafikon output { position: absolute; top: 0; padding: 3px 9px; background: var(--gomb); font-size: 13px; pointer-events: none; white-space: nowrap; }
+.nagyar { font: 800 24px/1.3 "Exo 2", sans-serif; } .nagyar small { font: 400 13px "IBM Plex Sans", sans-serif; color: var(--st); } .gombok.negy { display: grid; grid-template-columns: repeat(4, 1fr); } .negy button { padding: 8px 4px; }
+.mezo { display: block; margin: 12px 0 4px; font-size: 14px; color: var(--st); } .mezo :is(input, select) { display: block; width: 100%; height: 48px; margin-top: 5px; padding: 0 12px; background: #060b16; color: var(--ice); border: 0; font: 600 16px "IBM Plex Sans", sans-serif; } select:focus-visible { outline: 3px solid var(--cy); outline-offset: -3px; }
+.nyilt { margin: 0 0 12px; }
+.ado { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; } .ado label b { font: 800 24px/1.2 "Exo 2", sans-serif; margin-left: 4px; } .ado input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; accent-color: var(--go); cursor: pointer; } .ado + .megj { margin-top: 0; }
+.jelveny { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; background: var(--gomb); font-size: 14px; font-weight: 600; } span.jelveny { min-height: 34px; background: var(--sor); color: var(--st); }
+.fulek { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 12px; } .fulek.harom { grid-template-columns: repeat(3, 1fr); } .fulek button { background: var(--sor); } .fulek [aria-pressed=true], .hitel[aria-pressed=true] { background: #1c3a6e; color: var(--go); }
+.hitel .zaszlo { width: 34px; height: 24px; margin: 0; } .ln.a.hitel { grid-template-columns: 34px 1fr auto; } .vissza { width: 100%; margin-top: 14px; }
+dialog { --k: 18px; width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); overflow: auto; padding: 22px; background: var(--mely); color: var(--ice); border: 0; } dialog::backdrop { background: rgba(3, 5, 12, .6); } dialog h2 { margin-right: 0; } dialog h2::after { margin-right: 0; } dialog p, dialog li { line-height: 1.5; } dialog ol { padding-left: 22px; }
+#hiba { position: fixed; z-index: 20; left: 12px; right: 12px; bottom: 12px; padding: 14px; margin: 0; background: #7c2a22; }
+@keyframes be { from { opacity: 0; } } @keyframes fel { from { transform: translateY(40px); opacity: 0; } }
+
+@media (max-width: 819px) and (orientation: portrait) {
+  #nyito img { height: 62%; object-position: 74% 50%; } #nyito::after { content: ""; position: absolute; inset: 38% 0 0; background: linear-gradient(transparent, #060c1e 40%); } .cimlap { z-index: 1; top: auto; bottom: max(26px, env(safe-area-inset-bottom)); left: 24px; right: 24px; width: auto; transform: none; } .cimlap h1 { font-size: clamp(46px, 15vw, 70px); } .cimlap .intro { margin: 12px 0 20px; } .kezdes button { flex: 1; }
+  .nyitva :is(#bal, #hirek) { display: none; }
+}
+/* lying phone and desktop: buttons on the right, windows beside them */
+@media (min-width: 820px), (orientation: landscape) {
+  :root { --also: 0px; }
+  #fent { display: flex; gap: 10px; } #ki { order: 0; padding: 0 16px; font-size: 20px; } .kincs { order: 1; min-height: 50px; padding: 0 16px; font-size: 17px; } .kincs small { display: inline; } #ido { order: 2; margin-left: auto; padding: 0 16px; font-size: 16px; } #tempo { display: none; } #seb { order: 3; display: flex; } #seb button { padding: 0; width: 52px; background: none; clip-path: none; color: var(--st); font-size: 16px; } #seb [aria-pressed=true] { background: var(--go); color: #1a1405; }
+  #hirek { top: calc(var(--fel) + 62px); }
+  #nav { left: auto; right: max(10px, env(safe-area-inset-right)); top: calc(var(--fel) + 66px); bottom: auto; height: auto; padding: 0; background: none; border: 0; grid-template-columns: 172px; gap: 10px; } #nav button { --k: 8px; background: var(--p); display: flex; justify-content: flex-start; align-items: center; gap: 13px; padding: 0 18px; min-height: 56px; font-size: 17px; color: var(--ice); } #nav [aria-pressed=true] { background: #1c3a6e; }
+  #bal { bottom: 14px; } #bal button { width: 56px; height: 56px; } #bal .nagyit { display: grid; }
+  #lap.kartya, #sav { left: 50%; right: auto; bottom: 14px; width: min(640px, calc(100vw - 300px)); transform: translateX(-50%); padding: 14px 16px 14px 22px; } .valaszt #lap.kartya { width: min(640px, calc(100vw - 40px)); }
+  #lap.ablakos { left: auto; right: calc(max(10px, env(safe-area-inset-right)) + 182px); top: calc(var(--fel) + 66px); bottom: auto; width: min(430px, calc(100vw - 290px)); max-height: calc(100dvh - var(--fel) - 80px); padding: 20px 20px 20px; } .valaszt #lap.ablakos { right: 20px; top: 20px; bottom: 20px; width: min(430px, calc(100vw - 40px)); }
+  #kar { bottom: 24px; right: 30px; }
+}
+@media (hover: hover) and (pointer: fine) { #kar { display: none; } }
+@media (max-height: 520px) and (orientation: landscape) { button, #nav button { min-height: 46px; } #ki { font-size: 17px; } .kincs { min-height: 46px; padding: 0 11px; font-size: 15px; } .kincs small { display: none; } #nav { gap: 6px; grid-template-columns: 56px; } #nav button { font-size: 0; padding: 0; justify-content: center; } #lap.ablakos { right: calc(max(10px, env(safe-area-inset-right)) + 66px); } #bal .nagyit { display: none; } .cimlap h1 { font-size: 50px; } .cimlap .intro { margin: 10px 0 14px; } #seb button { width: 46px; } #kar { right: 82px; width: 116px; height: 116px; } #lap.kartya { width: min(480px, calc(100vw - 290px)); } .setal #lap.kartya { width: calc(100vw - 424px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+#nyelvek { margin-top: 18px; max-width: 330px; } .nyelvek button { min-height: 44px; padding: 6px 10px; font-size: 15px; }
+:lang(zh) body, :lang(zh) button, :lang(zh) input, :lang(zh) select { font-family: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+:lang(zh) :is(h2, h3, .fo, #ki, .ado b, .kie b):not([lang="hu"], [lang="en"]) { font-family: "Exo 2", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-style: normal; font-weight: 700; }
+#ablak { color-scheme: dark; }

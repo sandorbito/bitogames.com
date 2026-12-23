@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1428">
+  <title>Dominium 2060</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23125071'/%3E%3Cpath d='M16 2a14 14 0 0 1 0 28 18 18 0 0 0 0-28z' fill='%23050914'/%3E%3Ccircle cx='11' cy='13' r='2' fill='%23ffd58a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="betuk.css">
+  <link rel="stylesheet" href="stilus.css">
+  <script type="importmap">{"imports":{"three":"./three/three.module.js"}}</script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-penz" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6"/></symbol><symbol id="i-ember" viewBox="0 0 24 24"><circle cx="12" cy="6" r="4"/><path d="M8 11l-3 8h14l-3-8M3 22h18"/></symbol><symbol id="i-dip" viewBox="0 0 24 24"><path d="M4 4h12v10H9l-5 4zM16 8h4v13l-4-3h-5"/></symbol><symbol id="i-ser" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5zM12 7v9M8 11h8"/></symbol><symbol id="i-fej" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><circle cx="12" cy="12" r="2"/><path d="M12 6v4M10.500 13.500L6.500 17.500M13.500 13.500l4 4"/></symbol><symbol id="i-or" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol><symbol id="i-pl" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol><symbol id="i-mi" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol><symbol id="i-alak" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M7 21l2-11h6l2 11M12 10v6"/></symbol><symbol id="i-aru0" viewBox="0 0 24 24"><path d="M12 21V8M12 12c-4 0-6-2-6-6 4 0 6 2 6 6zM12 16c4 0 6-2 6-6-4 0-6 2-6 6z"/></symbol><symbol id="i-aru1" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></symbol><symbol id="i-aru2" viewBox="0 0 24 24"><path d="M7 8h10l4 10H3z"/></symbol><symbol id="i-aru3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.500 2.500M15.500 15.500L18 18M18 6l-2.500 2.500M8.500 15.500L6 18"/></symbol><symbol id="i-aru4" viewBox="0 0 24 24"><path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol><symbol id="i-haz" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></symbol><symbol id="i-fel" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol></defs></svg>
+  <main id="nyito">
+    <img src="nyito.webp" alt="" width="1672" height="941">
+    <div class="cimlap">
+      <p>BITO Games · Nova Univerzum</p>
+      <h1>Dominium <b>2060</b></h1>
+      <p class="intro">Egy tábla. 197 ország. Hódíts, kereskedj, építs.</p>
+      <div class="kezdes"><button id="folytat" class="fo" hidden>Folytatás</button><button id="ujJatek" class="fo">Új játék</button></div>
+      <div id="nyelvek"></div>
+      <p class="megj">Próbaváltozat</p>
+    </div>
+  </main>
+
+  <div id="jatek" hidden>
+    <canvas id="terkep" tabindex="0" aria-label="A világ térképe, mint társasjáték"></canvas>
+    <canvas id="jelek" aria-hidden="true"></canvas>
+    <header id="fent">
+      <button id="ki" class="v" aria-label="Menü"></button>
+      <div id="ido" class="v"><time id="datum"></time><button id="tempo" aria-label="Sebesség váltása"></button></div>
+      <div id="seb" class="v" role="group" aria-label="Sebesség"><button data-seb="0" aria-label="Szünet">II</button><button data-seb="1">1×</button><button data-seb="2">2×</button><button data-seb="3">4×</button></div>
+      <button class="v kincs" data-win="orszag" title="Pénz és napi változása" style="--c:var(--go)"><svg class="i" aria-hidden="true"><use href="#i-penz"/></svg><span id="penz"></span></button>
+      <button class="v kincs" data-win="sereg" title="Besorozható ember" style="--c:var(--gr)"><svg class="i" aria-hidden="true"><use href="#i-ember"/></svg><span id="ember"></span></button>
+      <button class="v kincs" data-win="dip" title="Diplomácia, a háború indoklásához kell" style="--c:var(--cy)"><svg class="i" aria-hidden="true"><use href="#i-dip"/></svg><span id="dip"></span></button>
+    </header>
+    <ol id="hirek" aria-live="polite"></ol>
+    <div id="bal"><button id="setal" class="v" aria-label="Séta a Parancsnokkal" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-alak"/></svg></button><button id="haza" class="v" aria-label="Ugrás a fővárosra"><svg class="i" aria-hidden="true"><use href="#i-haz"/></svg></button><button class="v nagyit" data-z="1.6" aria-label="Közelítés"><svg class="i" aria-hidden="true"><use href="#i-pl"/></svg></button><button class="v nagyit" data-z="0.625" aria-label="Távolítás"><svg class="i" aria-hidden="true"><use href="#i-mi"/></svg></button></div>
+    <div id="kar" hidden aria-label="Irányító kar"><i></i></div>
+    <aside id="lap" hidden></aside>
+    <p id="sav" class="v" hidden><span></span><button id="megse">Mégse</button></p>
+    <nav id="nav"><button data-win="orszag"><svg class="i" aria-hidden="true"><use href="#i-or"/></svg>Ország</button><button data-win="sereg"><svg class="i" aria-hidden="true"><use href="#i-ser"/></svg>Sereg</button><button data-win="fejl"><svg class="i" aria-hidden="true"><use href="#i-fej"/></svg>Fejlesztés</button><button data-win="dip"><svg class="i" aria-hidden="true"><use href="#i-dip"/></svg>Diplomácia</button></nav>
+    <input id="kep" type="file" accept="image/*" hidden>
+    <dialog id="ablak"></dialog>
+  </div>
+  <p id="hiba" hidden></p>
+  <script type="module" src="jatek.js"></script>
+</body>
+</html>

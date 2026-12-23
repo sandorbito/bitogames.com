@@ -977,6 +977,20 @@ body:is([data-view=nova],[data-view=pixel]) .site-footer{background:#161b16;bord
 #view-pixel .px-games{scroll-margin-top:5rem}
 @media(max-width:850px){.nv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}}
 @media(max-width:570px){.nv-grid{grid-template-columns:1fr;width:calc(100% - 1.5rem)}.nv-topbar .nv-back,#view-pixel .px-pill-btn{font-size:.65rem;letter-spacing:0;padding:.48rem .58rem}}
+  /* Dominium 2060 */
+  .dm-card{position:relative;display:block;width:calc(100% - 3rem);margin:0 auto 2.2rem;overflow:hidden;border-radius:13px;border:1px solid #e9c46a66;background:#060c1e;color:#e8f0ff;text-decoration:none;box-shadow:0 12px 24px #0811124d;transition:border-color .25s,box-shadow .25s}
+  .dm-card:hover,.dm-card:focus-visible{border-color:#e9c46a;box-shadow:0 12px 34px #081112aa,0 0 26px #e9c46a40;outline:none}
+  .dm-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:transform .6s}
+  .dm-card:hover img{transform:scale(1.02)}
+  .dm-txt{position:absolute;left:4.5%;top:50%;transform:translateY(-54%);width:31%}
+  .dm-txt small{font:600 13px 'IBM Plex Sans',sans-serif;letter-spacing:.12em;color:#6fe9ff}
+  .dm-txt h3{margin:10px 0 0;font:italic 800 clamp(30px,4.6vw,54px)/.98 'Exo 2',sans-serif;letter-spacing:-.01em}
+  .dm-txt h3 b{display:block;color:#e9c46a;font-weight:800}
+  .dm-txt p{margin:16px 0 22px;font-size:18px;line-height:1.4;color:#c3d2e8;max-width:15em}
+  .dm-go{display:inline-block;padding:14px 24px;background:#e9c46a;color:#1a1405;font:700 18px 'Exo 2',sans-serif;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+  @media(max-width:700px){.dm-card img{aspect-ratio:1.12;object-position:74% 50%}.dm-txt{position:static;transform:none;width:auto;padding:18px 20px 22px}.dm-txt h3{font-size:36px}.dm-txt h3 b{display:inline}.dm-txt p{font-size:16px;margin:10px 0 16px;max-width:none}.dm-go{display:block;text-align:center}}
+  @media(prefers-reduced-motion:reduce){.dm-card img{transition:none}.dm-card:hover img{transform:none}}
+  @media(max-width:570px){.dm-card{width:calc(100% - 1.5rem)}}
 #view-nova{overflow-x:clip}
 #view-nova #nv-stars{width:100%;height:100%}
 @media(max-width:570px){#view-nova .nv-topbar{flex-wrap:wrap;row-gap:.3rem}#view-nova .nv-topbar>*{max-width:100%;white-space:normal}}
@@ -1021,6 +1035,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
 #view-landing .universe-card--muhely:hover .universe-cta{transform:none;text-shadow:none}
 .mh-status{letter-spacing:.10em}
 </style>
+  <link rel="stylesheet" href="dominium/betuk.css" />
 </head>
 <body data-view="landing">
   <canvas id="matrix-canvas" aria-hidden="true"></canvas>
@@ -1224,6 +1239,15 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
           <h2 id="nv-games-title" class="nv-section-title"><span class="nv-slash">//</span> <span data-i18n="nova.games.title">SIMULATIONS</span></h2>
           <p class="nv-section-sub" data-i18n="nova.games.sub">Systemic sandboxes, built native. Cross-platform — always native.</p>
         </div>
+        <a class="dm-card" id="dm-card" href="dominium/" data-game-id="dominium-2060">
+          <img src="dominium/nyito.webp" alt="" width="1672" height="941" loading="lazy" decoding="async" />
+          <div class="dm-txt">
+            <small data-i18n="nova.dm.world">NOVA UNIVERSE</small>
+            <h3>Dominium <b>2060</b></h3>
+            <p data-i18n="nova.dm.text">One board. 197 countries. Conquer, trade, build.</p>
+            <span class="dm-go" data-i18n="nova.dm.go">Enter the game</span>
+          </div>
+        </a>
         <div class="nv-grid game-grid" id="nv-game-grid"></div>
       </section>
       <footer class="nv-footer">
@@ -1419,6 +1443,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "nova.sector":"NOVA Universe", "nova.eyebrow":"Simulation games",
         "nova.tagline":"Build a city, run a business empire, or lead a racing team.",
         "nova.status":"3 projects in development",
+        "nova.dm.world":"NOVA UNIVERSE", "nova.dm.text":"One board. 197 countries. Conquer, trade, build.", "nova.dm.go":"Enter the game",
         "nova.games.title":"NOVA projects",
         "nova.games.sub":"Three different worlds, from a neon city to the racetrack.",
         "nova.footer":"NOVA UNIVERSE // BITO GAMES — Côte d'Azur",
@@ -1500,6 +1525,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "nova.sector":"NOVA Univerzum", "nova.eyebrow":"Szimulációs játékok",
         "nova.tagline":"Építs várost, irányíts vállalatbirodalmat, vagy vezess versenycsapatot.",
         "nova.status":"3 játék fejlesztés alatt",
+        "nova.dm.world":"NOVA UNIVERZUM", "nova.dm.text":"Egy tábla. 197 ország. Hódíts, kereskedj, építs.", "nova.dm.go":"Belépés a játékba",
         "nova.games.title":"A NOVA játékai",
         "nova.games.sub":"Három különböző világ a neonvárostól a versenypályáig.",
         "nova.footer":"NOVA UNIVERZUM // BITO GAMES — Francia Riviéra",
@@ -1579,6 +1605,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "nova.sector":"NOVA 宇宙", "nova.eyebrow":"模拟游戏",
         "nova.tagline":"建造城市、经营商业帝国，或带领车队征战赛场。",
         "nova.status":"3 款游戏开发中",
+        "nova.dm.world":"NOVA 宇宙", "nova.dm.text":"一张棋盘。197 个国家。征服、贸易、建设。", "nova.dm.go":"进入游戏",
         "nova.games.title":"NOVA 项目",
         "nova.games.sub":"从霓虹都市到赛车场，探索三个不同的世界。",
         "nova.footer":"NOVA 宇宙 // BITO GAMES — 蔚蓝海岸",
@@ -1676,6 +1703,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
     }
 
     function renderNova(){
+      var dm = document.getElementById('dm-card'); if(dm) dm.href = 'dominium/?lang=' + currentLang;
       var grid = document.getElementById('nv-game-grid');
       if(!grid) return;
       grid.innerHTML = GAMES.nova.map(function(g, i){
