@@ -64,13 +64,13 @@ export async function createBuild(kit) {
     ends(id) { const b = bodies.get(id); if (!b) return [[0, 0], [0, 0]]; const [x, y, z] = b.home; return b.it.kind === "ram" ? [api.project(x, y + 0.35, z + 0.56), api.project(x, y + 0.35, z - 0.56)] : [api.project(x - 0.8, y + 0.9, z + 0.2), api.project(x + 0.75, y + 0.9, z + 0.2)]; },
     /** The thing in the hand goes over a place; press 0..1 how deep; turned: quarters. */
     over: null, press: [0, 0], turned: 0, shake(id) { const b = bodies.get(id); if (b) { b.shake = 1; wake(); } }, loose(id) { gap = id; wake(); },
-    things: () => ({ hold: api.project(2.95, 0.72, 1.95), cable: api.project(-1.9, 0.3, 1.95), lid: api.project(0.6, 1.0, -0.6) }),
+    lean: (id) => bodies.get(id)?.tilt, things: () => ({ hold: api.project(2.95, 0.72, 1.95), cable: api.project(-1.9, 0.3, 1.95), lid: api.project(0.6, 1.0, -0.6) }),
     tick(dt) {
       if (!a || (document.hidden && !still)) return false; time += dt; let moving = pose(false, dt); const p = api.power;
       for (const [id, b] of bodies) {
         const held = id === api.hand, h = b.home, cable = /Cable/.test(b.it.kind), over = held && api.over; let t = h, tilt = 0;
         if (held) t = over ? [h[0], h[1] + (b.it.kind === "cpu" ? 0.34 : b.it.kind === "gpu" ? 0.16 : b.it.kind === "ram" ? 0.075 : 0.5) * (1 - (api.press[0] + api.press[1]) / 2), h[2]] : cable ? [0, 0.7, 0] : b.it.kind === "lap" ? [0.3, 0.95, 0.4] : [0.75, 1.25, 0.6];
-        if (held && over && api.press[0] !== api.press[1]) tilt = (api.press[1] - api.press[0]) * 0.05; if (gap === id) { t = [t[0] + (cable ? 0.14 : 0), t[1] + (cable ? 0.13 : 0.07), t[2] + (cable ? 0.1 : 0)]; if (!cable) tilt = 0.05; }
+        if (held && over && api.press[0] !== api.press[1]) { const e = api.ends(id); tilt = (api.press[0] - api.press[1]) * (e[0][0] > e[1][0] ? -0.05 : 0.05); } /* the pads stand left and right on the screen, the ends turn with the view */ if (gap === id) { t = [t[0] + (cable ? 0.14 : 0), t[1] + (cable ? 0.13 : 0.07), t[2] + (cable ? 0.1 : 0)]; if (!cable) tilt = 0.05; }
         for (const [k, v] of [["x", t[0]], ["z", t[2]]]) moving = smooth(b, k, v, dt, 9) || moving; const close = Math.hypot(b.x - t[0], b.z - t[2]) < 0.12; moving = smooth(b, "y", close ? t[1] : Math.max(t[1], Math.min(b.y, 1.2)), dt, 11) || moving; moving = smooth(b, "tilt", tilt, dt, 18) || moving; moving = smooth(b, "turn", held && b.it.kind === "cpu" ? api.turned : 0, dt, 9) || moving; if (b.shake) { b.shake = Math.max(0, b.shake - dt * 2.4); moving = true; }
         b.g.position.set(b.x + Math.sin(b.shake * 26) * b.shake * 0.05, b.y, b.z); b.g.rotation.set(b.it.kind === "ram" ? b.tilt : 0, b.turn * TURN, b.it.kind === "ram" ? 0 : b.tilt); if (b.it.kind === "paste") b.g.visible = !a.in.hut;
       }

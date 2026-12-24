@@ -56,8 +56,8 @@ function take(i) { if (busy) return; clearHelp(); const no = order({ type: "take
 const endPress = () => { press?.clear(); press = null; };
 /** The module is half in: two ends or the middle bring it home; one end alone tips it, and it stays half in. */
 function pressing() {
-  const i = halfAt(g), b = S.body(g.slots[i].mod); return createPress($("nyomok"), [T.btn.left, T.btn.right, T.btn.middle], {
-    tilt(k, v) { clearHelp(); b[k ? "tr" : "tl"] = v * 0.55; if (v) sound.touch(); S.wake(); },
+  const i = halfAt(g), b = S.body(g.slots[i].mod), deep = [0, 0]; return createPress($("nyomok"), [T.btn.left, T.btn.right, T.btn.middle], {
+    tilt(k, v) { clearHelp(); deep[k] = v * 0.55; const e = S.ends(i), back = e[0][0] > e[1][0] ? 1 : 0; b.tl = deep[back]; b.tr = deep[1 - back]; /* seen from behind the ends change sides */ if (v) sound.touch(); S.wake(); },
     both() { b.tl = b.tr = 1; order({ type: "press", slot: i, both: true }); setTimeout(() => sound.click(g?.m.latches || 1), 45); home(); },
     single() { order({ type: "press", slot: i, both: false }); feedback("FB_HALF"); draw(); },
   });
@@ -155,7 +155,7 @@ function marks() {
   if (S.whole && (phase === "safe" || phase === "close")) for (const [k, q] of Object.entries(S.things())) if (!(k === "strap" && p.esd) && !(k === "lid" && p.open)) { const half = T.things[k].length * 3.8 + 10, side = $("panel").getBoundingClientRect(), r = side.left > innerWidth * 0.3 ? side.left : innerWidth; at("cimke", [Math.max(half, Math.min(r - half, q[0])), q[1]], T.things[k]); };
   if (rings && S.body(rings.hand) && phase === "play") { at("karika", S.notch(rings.hand), `<span>${T.tag.notch}</span>`); at("karika", S.rib(rings.slot), `<span>${T.tag.rib}</span>`); }
   if ($("jelek").innerHTML !== s) $("jelek").innerHTML = s;
-  if (h >= 0) press?.move(S.ends(h));
+  if (h >= 0) press?.move(S.ends(h).sort((a, b) => a[0] - b[0]));
 }
 
 function manual() {
@@ -186,7 +186,7 @@ function fingers(c) {
     if (f.mode === "pull") { const y = f.from - dy / (S.pxPerUnit() * 0.87); S.pull = Math.max(0.1, Math.min(HOVER + 0.15, y)); S.wake(); if (g.sel >= 0 && y < 0.2) { f.mode = "done"; doInsert(); } } // the finger brings it down until it touches something
   });
   const up = (e) => {
-    if (!f || e.pointerId !== f.id) return; const q = f; f = null; S.held = false; if (q.mode === "pull") { S.pull = null; S.wake(); if (g.sel < 0) { say("", ...T.say.slot); draw(); } }
+    if (!f || e.pointerId !== f.id) return; const q = f; f = null; S.held = false; if (!active || !g) return; if (q.mode === "pull") { S.pull = null; S.wake(); if (g.sel < 0) { say("", ...T.say.slot); draw(); } }
     if (S.whole && !q.mode && (phase === "safe" || phase === "close") && e.type !== "pointercancel") { const t = Object.entries(S.things()).map(([k, v]) => [Math.hypot(v[0] - e.clientX, v[1] - e.clientY), k]).sort((a, b) => a[0] - b[0])[0]; if (t[0] < 60) doSafe({ hold: phase === "close" ? "on" : p.run ? "off" : "none", cable: p.plugged ? "unplug" : "plug", strap: "strap", lid: p.open ? "close" : "open" }[t[1]]); return; }
     if (q.mode || busy || (phase !== "play") || e.type === "pointercancel") return;
     if (S.look.zoom) { clearHelp(); S.pull = null; msg = null; draw(); return; }

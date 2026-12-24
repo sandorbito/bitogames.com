@@ -12,7 +12,7 @@ try {
   words = await Promise.all([import(`./nyelv/${code}.js`), import(`./nyelv/bolt-${code}.js`)]); const [LT, T] = words.map((m) => m.default); document.title = LT.title;
   const S = await createScene($("kep"), { still: q.has("kep") }); let b = null; const build = () => (b ||= import("./szerelo.js").then((m) => m.createBuild(S.kit)).catch((e) => { b = null; throw e; }));
   let shop; const lesson = createLesson(S, LT, { leave: () => shop.lessonDone(), ended: (r) => shop.lessonEnd(r) }), openLesson = (id, jump) => lesson.job(id, jump);
-  shop = createShop(S, T, { openLesson, build, language: { has: HAS, keep, set(l) { keep("nyelv", l); location.reload(); } } });
+  shop = createShop(S, T, { openLesson, build, language: { has: HAS, keep, set(l) { keep("nyelv", l); q.set("nyelv", l); location.replace(location.pathname + "?" + q); /* the front page sends its own language in the address: the choice made here replaces it */ } } });
   document.addEventListener("click", (e) => { const t = e.target.closest("[data-act]"); if (t && t.getAttribute("aria-disabled") !== "true") (lesson.active ? lesson.go : shop.act)(t.dataset.act); });
   document.addEventListener("contextmenu", (e) => { if (e.target.closest("[data-hold], #nyomok")) e.preventDefault(); });
   const layout = () => { lesson.layout(); shop.layout(); }; addEventListener("resize", () => { layout(); if (lesson.active) S.snap(); else shop.stage?.b.snap(); }); document.fonts?.ready.then(() => { layout(); if (lesson.active) S.snap(); });
