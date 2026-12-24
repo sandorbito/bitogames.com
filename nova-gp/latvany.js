@@ -63,7 +63,7 @@ export async function createView(canvas, track, data, onLoad, { keep = false } =
     /** away: null for our own car; for the others whether the detailed model may be used. ground(x, z): height of the road there. Every wheel stands on its own spot; the car lies on the plane through the four; only the body leans by pitch and roll. */
     function place(x, z, head, ground, pitch, roll, away = null) {
       const s = Math.sin(head), c = Math.cos(head), h = at.map(([a, b]) => ground(x + a * c + b * s, z - a * s + b * c)), mid = (h[0] + h[1] + h[2] + h[3]) / 4; let px = 0, pz = 0; at.forEach(([a, b], i) => { px += (h[i] * Math.sign(a)) / (4 * xs); pz += (h[i] * Math.sign(b)) / (4 * zs); });
-      if (away !== null) { const l = cam.position.distanceTo(v3.set(x, mid + 0.8, z)), d = l > 55 || !away; root.visible = l > 3.1; distant.visible = d; body.visible = !d; for (const w of wheels) w.steer.visible = !d; }
+      if (away !== null) { const l = cam.position.distanceTo(v3.set(x, mid + 0.8, z)), d = l > 55 || !away, ex = cam.position.x - x, ez = cam.position.z - z; root.visible = Math.abs(ex * c - ez * s) > 1.3 || Math.abs(ex * s + ez * c) > 3.1 || cam.position.y - mid > 1.6; /* hidden only when the camera would be inside it */ distant.visible = d; body.visible = !d; for (const w of wheels) w.steer.visible = !d; }
       root.position.set(x, mid, z); root.rotation.set(-Math.atan(pz), head, Math.atan(px), "YXZ"); wheels.forEach((w, i) => { w.steer.position.y = w.r + h[i] - mid - at[i][0] * px - at[i][1] * pz; });
       body.rotation.set(pitch, 0, roll); body.position.y = Math.abs(pitch) * 1.7 + Math.abs(roll) * 0.7; root.updateMatrixWorld(true); return mid;
     }
