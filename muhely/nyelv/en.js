@@ -1,6 +1,6 @@
 // English words of the lesson. The Hungarian file is the source.
 export default {
-  view: "Reset view", title: "BITO PC Repair", world: "BITO Workshop",
+  view: "Reset view", title: "BITO PC Repair",
   jobs: { ilka: "Mrs Ilka's computer", proba: "On your own" },
   chips: ["Shut down", "Unplugged", "Discharged", "ESD"], safe: "Safe",
   fb: {

@@ -1,6 +1,6 @@
 // Every word the player sees. The feedback and the cards are Athéné's (terv v2, 6. pont).
 export default {
-  view: "Eredeti nézet", title: "BITO PC-szerviz", world: "BITO Műhely",
+  view: "Eredeti nézet", title: "BITO PC-szerviz",
   jobs: { ilka: "Ilka néni gépe", proba: "Önálló próba" },
   chips: ["Leállítva", "Kihúzva", "Kisütve", "ESD"], safe: "Biztonságos",
   fb: {

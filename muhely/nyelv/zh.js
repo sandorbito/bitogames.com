@@ -1,6 +1,6 @@
 // Chinese words of the lesson. The Hungarian file is the source. To be checked by a native speaker.
 export default {
-  view: "恢复视角", title: "BITO 电脑维修", world: "BITO 工坊",
+  view: "恢复视角", title: "BITO 电脑维修",
   jobs: { ilka: "伊尔卡奶奶的电脑", proba: "独立练习" },
   chips: ["已关机", "已拔线", "已放电", "防静电"], safe: "安全",
   fb: {

@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.
 const code = [q.get("nyelv"), kept("nyelv"), ...(navigator.languages || [navigator.language]).map((l) => l.slice(0, 2))].find((l) => HAS.includes(l)) || (HAS.includes("en") ? "en" : "hu"); document.documentElement.lang = code; sound.on = kept("hang") !== "ki";
 let words;
 try {
-  words = await Promise.all([import(`./nyelv/${code}.js`), import(`./nyelv/bolt-${code}.js`)]); const [LT, T] = words.map((m) => m.default); document.title = LT.title; T.game = [LT.title.replace(/^BITO /, ""), LT.world]; // the whole name only on the tab: the world under it already says BITO
+  words = await Promise.all([import(`./nyelv/${code}.js`), import(`./nyelv/bolt-${code}.js`)]); const [LT, T] = words.map((m) => m.default); document.title = LT.title;
   const S = await createScene($("kep"), { still: q.has("kep") }); let b = null; const build = () => (b ||= import("./szerelo.js").then((m) => m.createBuild(S.kit)).catch((e) => { b = null; throw e; }));
   let shop; const lesson = createLesson(S, LT, { leave: () => shop.lessonDone(), ended: (r) => shop.lessonEnd(r) }), openLesson = (id, jump) => lesson.job(id, jump);
   shop = createShop(S, T, { openLesson, build, language: { has: HAS, keep, set(l) { keep("nyelv", l); location.reload(); } } });
