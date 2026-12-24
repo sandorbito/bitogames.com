@@ -713,6 +713,7 @@
   /* --- nav univerzum-gombok + feliratkozás (Sándor kérése, 2026-07-19) --- */
   .nav-uni{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; letter-spacing:.12em;
     padding:.2rem .1rem; opacity:.85; transition:color .2s,opacity .2s,text-shadow .2s; }
+  .nav-scroll a.nav-uni{ font:inherit; color:inherit; letter-spacing:.12em; text-transform:none; text-decoration:none; }
   .nav-uni:hover,.nav-uni:focus-visible{ opacity:1; color:var(--violet,#b26bff); text-shadow:0 0 10px rgba(178,107,255,.5); }
   .signup{ max-width:760px; margin:0 auto; padding:3rem 1.5rem 4rem; }
   .signup-box{ border:1px solid rgba(178,107,255,.28); background:rgba(20,10,40,.55);
@@ -914,6 +915,7 @@ body[data-view=landing] .site-footer{background:#161b16;border-top-color:#675a42
  #view-landing .studio-tile-copy p{min-height:2.4em;font-size:.8rem}#view-landing .studio-tile-copy .bito-cta{min-height:39px;font-size:.76rem}
 }
 @media(max-width:370px){body[data-view=landing] .site-header{flex-wrap:wrap;justify-content:space-between}body[data-view=landing] .nav-scroll{gap:.34rem}body[data-view=landing] .header-right{gap:.4rem}body[data-view=landing] .lang-switch{gap:.1rem}}
+@media(max-width:700px){body[data-view=landing] .site-header{flex-wrap:wrap}body[data-view=landing] .header-right{display:contents}body[data-view=landing] .lang-switch{margin-left:auto}body[data-view=landing] .nav-scroll{order:3;flex:1 0 100%;justify-content:space-between;gap:.3rem;min-height:34px}body[data-view=landing] .nav-scroll>*{padding:.45rem 0;letter-spacing:.06em}}
 /* One studio chrome; each world keeps its illustration and typographic character. */
 body:is([data-view=nova],[data-view=pixel]){
  --text:#f7ecd9;--text-dim:#cccabc;--violet-bright:#e5c28a;--violet-glow:#c8a77222;--magenta:#f9d69a;--border:#5d5541;
@@ -1053,6 +1055,8 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
       <nav class="nav-scroll" aria-label="Sections" data-i18n-attr="aria-label:nav.sections">
         <button class="nav-uni" type="button" data-goto="nova" data-i18n="nav.nova">NOVA</button>
         <button class="nav-uni" type="button" data-goto="pixel" data-i18n="nav.pixel">PIXEL</button>
+        <button class="nav-uni" type="button" data-goto="szikra">SZIKRA</button>
+        <a class="nav-uni" href="muhely/" data-game-id="pc-szerviz" data-i18n="nav.workshop">MŰHELY</a>
         <a href="#about" data-i18n="nav.about">About</a>
       </nav>
       <button class="nav-home" type="button" data-goto="landing" data-i18n="nav.home">← Studio</button>
@@ -1422,7 +1426,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "signup.disclosure":"This form sends your email address to FormSubmit so BITO Games can notify you of releases.",
         "page.title":"BITO Games | Browser games and indie projects",
         "page.desc":"Play five classic board games and explore NOVA, Pixel Art, Szikra and the Workshop. Where knowledge becomes play.",
-        "nav.universes":"Game worlds", "nav.nova":"NOVA", "nav.pixel":"PIXEL", "signup.title":"Release news", "signup.desc":"Get an email when we release a new game.", "signup.placeholder":"your@email.com", "signup.button":"Notify me", "signup.note.html":"Or write to <a href=\"mailto:info@bitogames.com\">info@bitogames.com</a>", "signup.ok":"Thanks. Your request was sent.", "signup.sending":"Sending…", "signup.fail":"The request could not be sent. Please try again later.", "signup.invalid":"Please enter a valid email.", "nav.about":"About", "nav.home":"← Home", "nav.back":"Back to BITO Games",
+        "nav.universes":"Game worlds", "nav.workshop":"WORKSHOP", "nav.nova":"NOVA", "nav.pixel":"PIXEL", "signup.title":"Release news", "signup.desc":"Get an email when we release a new game.", "signup.placeholder":"your@email.com", "signup.button":"Notify me", "signup.note.html":"Or write to <a href=\"mailto:info@bitogames.com\">info@bitogames.com</a>", "signup.ok":"Thanks. Your request was sent.", "signup.sending":"Sending…", "signup.fail":"The request could not be sent. Please try again later.", "signup.invalid":"Please enter a valid email.", "nav.about":"About", "nav.home":"← Home", "nav.back":"Back to BITO Games",
         "go.tag":"CLASSIC STRATEGY",
         "go.title":"Go",
         "go.desc":"Surround territory with black and white stones. Start with a quick 9×9 game against the computer.",
@@ -1505,7 +1509,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "signup.disclosure":"Az űrlap a FormSubmit szolgáltatáson keresztül továbbítja az e-mail-címedet a BITO Gamesnek az értesítésekhez.",
         "page.title":"BITO Games | Böngészős játékok és független fejlesztés",
         "page.desc":"Játssz öt klasszikus táblajátékkal, fedezd fel a NOVA, a Pixel Art, a Szikra és a Műhely világát. Ahol a tudás játékká válik.",
-        "nav.universes":"Játékvilágok", "nav.nova":"NOVA", "nav.pixel":"PIXEL", "signup.title":"Megjelenési hírek", "signup.desc":"E-mailben szólunk, amikor új játékunk jelenik meg.", "signup.placeholder":"email@cimed.hu", "signup.button":"Kérek értesítést", "signup.note.html":"Vagy írj: <a href=\"mailto:info@bitogames.com\">info@bitogames.com</a>", "signup.ok":"Köszönjük! Az értesítési kérésedet elküldtük.", "signup.sending":"Küldés…", "signup.fail":"Nem sikerült elküldeni a kérést. Próbáld újra később.", "signup.invalid":"Adj meg egy érvényes e-mail címet.", "nav.about":"Rólunk", "nav.home":"← Főoldal", "nav.back":"Vissza a BITO Games főoldalára",
+        "nav.universes":"Játékvilágok", "nav.workshop":"MŰHELY", "nav.nova":"NOVA", "nav.pixel":"PIXEL", "signup.title":"Megjelenési hírek", "signup.desc":"E-mailben szólunk, amikor új játékunk jelenik meg.", "signup.placeholder":"email@cimed.hu", "signup.button":"Kérek értesítést", "signup.note.html":"Vagy írj: <a href=\"mailto:info@bitogames.com\">info@bitogames.com</a>", "signup.ok":"Köszönjük! Az értesítési kérésedet elküldtük.", "signup.sending":"Küldés…", "signup.fail":"Nem sikerült elküldeni a kérést. Próbáld újra később.", "signup.invalid":"Adj meg egy érvényes e-mail címet.", "nav.about":"Rólunk", "nav.home":"← Főoldal", "nav.back":"Vissza a BITO Games főoldalára",
         "go.tag":"KLASSZIKUS STRATÉGIA",
         "go.title":"Gó",
         "go.desc":"Keríts területet fekete és fehér kövekkel. Kezdj egy rövid, 9×9-es partival a gép ellen.",
@@ -1585,7 +1589,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "signup.disclosure":"此表单通过 FormSubmit 将邮箱地址转发给 BITO Games，用于发送发布通知。",
         "page.title":"BITO Games｜网页游戏与独立开发",
         "page.desc":"畅玩五款经典桌游，探索 NOVA、Pixel Art、Szikra 和工坊。让知识变成游戏。",
-        "nav.universes":"游戏世界", "nav.nova":"NOVA", "nav.pixel":"PIXEL", "signup.title":"发布动态", "signup.desc":"新游戏发布时，我们会发邮件通知你。", "signup.placeholder":"your@email.com", "signup.button":"通知我", "signup.note.html":"或写信至 <a href=\"mailto:info@bitogames.com\">info@bitogames.com</a>", "signup.ok":"谢谢，通知请求已发送。", "signup.sending":"正在发送…", "signup.fail":"发送失败，请稍后重试。", "signup.invalid":"请输入有效的电子邮箱地址。", "nav.about":"关于", "nav.home":"← 首页", "nav.back":"返回 BITO Games 首页",
+        "nav.universes":"游戏世界", "nav.workshop":"工坊", "nav.nova":"NOVA", "nav.pixel":"PIXEL", "signup.title":"发布动态", "signup.desc":"新游戏发布时，我们会发邮件通知你。", "signup.placeholder":"your@email.com", "signup.button":"通知我", "signup.note.html":"或写信至 <a href=\"mailto:info@bitogames.com\">info@bitogames.com</a>", "signup.ok":"谢谢，通知请求已发送。", "signup.sending":"正在发送…", "signup.fail":"发送失败，请稍后重试。", "signup.invalid":"请输入有效的电子邮箱地址。", "nav.about":"关于", "nav.home":"← 首页", "nav.back":"返回 BITO Games 首页",
         "go.tag":"经典策略",
         "go.title":"围棋",
         "go.desc":"用黑白棋子围住地盘，先与电脑来一局 9 路棋。",
