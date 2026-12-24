@@ -45,3 +45,6 @@
 .nk .oldal.boksz { background: linear-gradient(90deg, rgb(12 14 17 / .82), rgb(12 14 17 / .34)); } .nk .billentyuk { font-size: 16px !important; color: var(--halk) !important; margin: 26px 0 0 !important; } .ujj .nk .billentyuk, .kicsi .nk .billentyuk { display: none; }
 .nk .kartya:not(.be) { background: rgb(28 32 38 / .6); }
 .nk .haza { position: absolute; right: calc(24px + var(--jobb)); top: calc(18px + var(--fent)); display: grid; place-items: center; min-height: 44px; padding: 0 14px; pointer-events: auto; color: var(--szo); font-size: 16px; font-weight: 600; text-decoration: none; background: rgb(12 14 17 / .6); } .nk .haza:hover { color: var(--feny); } .nk .haza:focus-visible { outline: 3px solid var(--szo); outline-offset: 3px; }
+.nk:lang(zh) :is(button, p, h2, .hir, .hir *) { font-style: normal !important; } /* Chinese has no slanted letters; the browser would only push them over */
+/* an upright tablet: there is no room between the two panels, so the speed, the lamps and the messages come below them */
+.allo .nk .seb { top: calc(296px + var(--fent)); } .allo .nk :is(.lampa, .hir) { top: calc(384px + var(--fent)); }
