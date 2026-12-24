@@ -1,0 +1,17 @@
+// Keys and fingers. want: { gas, brake: 0..1, steer: -1..1, left is + }
+export function createControls(el, { onReset, onSound, onPause, racing }) {
+  const keys = new Set(), want = { gas: 0, brake: 0, steer: 0 }, touch = { gas: 0, brake: 0, steer: 0 }, MAP = { ArrowUp: "gas", KeyW: "gas", ArrowDown: "brake", KeyS: "brake", Space: "brake", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+  addEventListener("keydown", (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === "KeyR" && !e.repeat) onReset(); if (e.code === "KeyM" && !e.repeat) onSound(); if ((e.code === "KeyP" || e.code === "Escape") && !e.repeat) onPause(); const k = MAP[e.code]; if (!k || !racing() || (e.code === "Space" && e.target.closest?.("button"))) return; keys.add(e.code); e.preventDefault(); });
+  addEventListener("keyup", (e) => keys.delete(e.code));
+  const letGo = () => { keys.clear(); Object.assign(touch, { gas: 0, brake: 0, steer: 0 }); held.clear(); for (const b of el.querySelectorAll(".le")) { b.classList.remove("le"); const i = b.querySelector("i"); if (i) i.style.transform = ""; } };
+  addEventListener("blur", letGo); document.addEventListener("visibilitychange", () => { if (document.hidden) letGo(); });
+  // the pads are drawn again when the language changes, so the fingers are followed on the whole game: pointer id -> its pad
+  // 75: on a tablet the pad is bigger, but the thumb must not have to travel further than on a phone
+  const held = new Map(), steerTo = (pad, e) => { const knob = pad.querySelector("i"), r = pad.getBoundingClientRect(), lying = document.body.classList.contains("forgat"), half = Math.min(75, pad.offsetWidth / 2 - knob.offsetWidth / 2 - 2), x = Math.max(-1, Math.min(1, (lying ? e.clientY - r.top - r.height / 2 : e.clientX - r.left - r.width / 2) / half)); touch.steer = Math.abs(x) < 0.08 ? 0 : -Math.sign(x) * ((Math.abs(x) - 0.08) / 0.92) ** 1.3; knob.style.transform = `translateX(${x * half}px)`; };
+  const kindOf = (b) => (b.classList.contains("gaz") ? "gas" : b.classList.contains("fek") ? "brake" : "steer");
+  el.addEventListener("pointerdown", (e) => { const b = e.target.closest?.(".gaz, .fek, .kormany"); if (!b || (kindOf(b) === "steer" && [...held.values()].includes(b))) return; e.preventDefault(); held.set(e.pointerId, b); try { b.setPointerCapture(e.pointerId); } catch { /* a made-up pointer in a test */ } b.classList.add("le"); if (kindOf(b) === "steer") steerTo(b, e); else touch[kindOf(b)] = 1; });
+  el.addEventListener("pointermove", (e) => { const b = held.get(e.pointerId); if (b && kindOf(b) === "steer") steerTo(b, e); });
+  for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(t, (e) => { const b = held.get(e.pointerId); if (!b) return; held.delete(e.pointerId); if ([...held.values()].includes(b)) return; /* another finger is still on it */ b.classList.remove("le"); touch[kindOf(b)] = 0; if (kindOf(b) === "steer") b.querySelector("i").style.transform = ""; });
+  for (const t of ["touchstart", "touchmove", "gesturestart", "contextmenu"]) el.addEventListener(t, (e) => { if (!e.target.closest?.("button, input, .oldal")) e.preventDefault(); }, { passive: false });
+  return { letGo, read() { const on = (k) => [...keys].some((c) => MAP[c] === k) ? 1 : 0; want.gas = Math.max(on("gas"), touch.gas); want.brake = Math.max(on("brake"), touch.brake); want.steer = Math.max(-1, Math.min(1, on("left") - on("right") + touch.steer)); return want; } };
+}

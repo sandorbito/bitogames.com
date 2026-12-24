@@ -990,13 +990,13 @@ body:is([data-view=nova],[data-view=pixel]) .site-footer{background:#161b16;bord
   .dm-txt p{font-family:'IBM Plex Sans','PingFang SC','Microsoft YaHei',sans-serif;margin:16px 0 22px;font-size:18px;line-height:1.4;color:#c3d2e8;max-width:15em}
   .dm-go{display:inline-block;padding:14px 24px;background:#e9c46a;color:#1a1405;font:700 18px 'Exo 2',sans-serif;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
   @media(max-width:700px){.dm-card img{aspect-ratio:1.12;object-position:74% 50%}.dm-txt{position:static;transform:none;width:auto;padding:18px 20px 22px}.dm-txt h3{font-size:36px}.dm-txt h3 b{display:inline}.dm-txt p{font-size:16px;margin:10px 0 16px;max-width:none}.dm-go{display:block;text-align:center}}
-  /* NOVA GP 2126 – upcoming game card */
+  /* NOVA GP 2126 */
   .gp-card{border-color:#67d8ff88;background:#080f1c;color:#e5f5ff}
   .gp-card .dm-txt small,.gp-card .dm-txt h3 b{color:#7edcff}
-  .gp-card .gp-status{display:inline-block;border:1px solid #67d8ff88;padding:.65rem 1rem;color:#b9eeff;background:#0b1c2b;font:700 1rem 'Exo 2',sans-serif;letter-spacing:.04em}
+  .gp-card .dm-go{background:#6fd0ff;color:#08121b}
   @media(min-width:701px){.gp-card .dm-txt{width:37%;z-index:1}.gp-card:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#08101bf0,#08101b75 35%,transparent 55%);pointer-events:none}}
-  @media(max-width:700px){.gp-card img{aspect-ratio:16/9;object-position:50% 50%}.gp-card .gp-status{display:inline-block}}
-  .gp-card:hover{border-color:#67d8ff88;box-shadow:0 12px 24px #0811124d}.gp-card:hover img{transform:none}
+  @media(max-width:700px){.gp-card img{aspect-ratio:16/9;object-position:50% 50%}}
+  .gp-card:hover,.gp-card:focus-visible{border-color:#6fd0ff;box-shadow:0 12px 34px #061019aa,0 0 26px #6fd0ff55}
   .mu-card{border-color:#b9773f88;background:#14110e;color:#f6e6d2}.mu-card:hover,.mu-card:focus-visible{border-color:#e3a46a;box-shadow:0 12px 34px #120c08aa,0 0 26px #b9773f55}.mu-card .dm-txt small{color:#e3a46a}.mu-card .dm-txt h3{font:700 clamp(28px,4.2vw,50px)/1 Georgia,serif}.mu-card .dm-txt h3 b{color:#e3a46a;white-space:nowrap}.mu-card .dm-txt p{color:#e1caaa}.mu-card .dm-go{background:#d3864a;color:#1d1107}
   @media(prefers-reduced-motion:reduce){.dm-card img{transition:none}.dm-card:hover img{transform:none}}
   @media(max-width:570px){.dm-card{width:calc(100% - 1.5rem)}}
@@ -1175,15 +1175,15 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
             <span class="dm-go" data-i18n="nova.dm.go">Enter the game</span>
           </div>
         </a>
-        <article class="dm-card gp-card dm-card--home" data-game-id="nova-gp" aria-label="NOVA GP 2126">
+        <a class="dm-card gp-card dm-card--home" href="nova-gp/" data-game-id="nova-gp">
           <img src="assets/classics/nova-gp-2126.webp" alt="" width="1672" height="941" loading="lazy" decoding="async" />
           <div class="dm-txt">
             <small data-i18n="nova.dm.world">NOVA UNIVERZUM</small>
             <h3>NOVA GP <b>2126</b></h3>
             <p data-i18n="nova.gp.text">A sebesség új dimenziója.</p>
-            <span class="gp-status" data-i18n="dl.soon">Hamarosan</span>
+            <span class="dm-go" data-i18n="nova.dm.go">Enter the game</span>
           </div>
-        </article>
+        </a>
         <a class="dm-card dm-card--home mu-card" href="muhely/" data-game-id="pc-szerviz">
           <img src="assets/classics/pc-szerviz.webp" alt="" width="1672" height="941" loading="lazy" decoding="async" />
           <div class="dm-txt">
@@ -1290,15 +1290,15 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
             <span class="dm-go" data-i18n="nova.dm.go">Enter the game</span>
           </div>
         </a>
-        <article class="dm-card gp-card" data-game-id="nova-gp" aria-label="NOVA GP 2126">
+        <a class="dm-card gp-card" href="nova-gp/" data-game-id="nova-gp">
           <img src="assets/classics/nova-gp-2126.webp" alt="" width="1672" height="941" loading="lazy" decoding="async" />
           <div class="dm-txt">
             <small data-i18n="nova.dm.world">NOVA UNIVERZUM</small>
             <h3>NOVA GP <b>2126</b></h3>
             <p data-i18n="nova.gp.text">A sebesség új dimenziója.</p>
-            <span class="gp-status" data-i18n="dl.soon">Hamarosan</span>
+            <span class="dm-go" data-i18n="nova.dm.go">Enter the game</span>
           </div>
-        </article>
+        </a>
         <div class="nv-grid game-grid" id="nv-game-grid"></div>
       </section>
       <footer class="nv-footer">
@@ -1509,12 +1509,12 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "footer.copy":"© 2026 BITO GAMES · Côte d’Azur",
         /* NOVA */
         "nova.sector":"NOVA Universe", "nova.eyebrow":"Simulation games",
-        "nova.tagline":"Build a city, run a business empire, or lead a racing team.",
-        "nova.status":"3 projects in development",
+        "nova.tagline":"Build a city, run a business empire, or race in the arenas of the future.",
+        "nova.status":"2 projects in development",
         "nova.gp.text":"A new dimension of speed.",
         "nova.dm.world":"NOVA UNIVERSE", "nova.dm.text":"One board. 197 countries. Conquer, trade, build.", "nova.dm.go":"Enter the game",
         "nova.games.title":"NOVA projects",
-        "nova.games.sub":"Three different worlds, from a neon city to the racetrack.",
+        "nova.games.sub":"Four different worlds, from a neon city to the racetrack.",
         "nova.footer":"NOVA UNIVERSE // BITO GAMES — Côte d'Azur",
         /* PIXEL */
         "px.back":"← Back to BITO Games", "px.crumb":"Pixel Art Universe", "px.nav.games":"Projects",
@@ -1592,12 +1592,12 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "universes.pixel.cta":"Pixel Art felfedezése →", "universes.pixel.tag":"Pixelgrafikás játékok kereskedelemről és útvonalakról",
         "footer.copy":"© 2026 BITO GAMES · Francia Riviéra",
         "nova.sector":"NOVA Univerzum", "nova.eyebrow":"Szimulációs játékok",
-        "nova.tagline":"Építs várost, irányíts vállalatbirodalmat, vagy vezess versenycsapatot.",
-        "nova.status":"3 játék fejlesztés alatt",
+        "nova.tagline":"Építs várost, irányíts vállalatbirodalmat, vagy versenyezz a jövő arénáiban.",
+        "nova.status":"2 játék fejlesztés alatt",
         "nova.gp.text":"A sebesség új dimenziója.",
         "nova.dm.world":"NOVA UNIVERZUM", "nova.dm.text":"Egy tábla. 197 ország. Hódíts, kereskedj, építs.", "nova.dm.go":"Belépés a játékba",
         "nova.games.title":"A NOVA játékai",
-        "nova.games.sub":"Három különböző világ a neonvárostól a versenypályáig.",
+        "nova.games.sub":"Négy különböző világ a neonvárostól a versenypályáig.",
         "nova.footer":"NOVA UNIVERZUM // BITO GAMES — Francia Riviéra",
         "px.back":"← Vissza a BITO Games főoldalára", "px.crumb":"Pixel Art Univerzum", "px.nav.games":"Játékok",
         "px.hero.sign":"Kis világok, nagy döntések",
@@ -1673,12 +1673,12 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "universes.pixel.cta":"探索像素艺术 →", "universes.pixel.tag":"以贸易与路线规划为主题的像素游戏",
         "footer.copy":"© 2026 BITO GAMES · 蔚蓝海岸",
         "nova.sector":"NOVA 宇宙", "nova.eyebrow":"模拟游戏",
-        "nova.tagline":"建造城市、经营商业帝国，或带领车队征战赛场。",
-        "nova.status":"3 款游戏开发中",
+        "nova.tagline":"建造城市、经营商业帝国，或在未来赛场中竞速。",
+        "nova.status":"2 款游戏开发中",
         "nova.gp.text":"速度的新次元。",
         "nova.dm.world":"NOVA 宇宙", "nova.dm.text":"一张棋盘。197 个国家。征服、贸易、建设。", "nova.dm.go":"进入游戏",
         "nova.games.title":"NOVA 项目",
-        "nova.games.sub":"从霓虹都市到赛车场，探索三个不同的世界。",
+        "nova.games.sub":"从霓虹都市到赛车场，探索四个不同的世界。",
         "nova.footer":"NOVA 宇宙 // BITO GAMES — 蔚蓝海岸",
         "px.back":"← 返回 BITO Games 首页", "px.crumb":"像素艺术宇宙", "px.nav.games":"项目",
         "px.hero.sign":"小世界，大抉择",
@@ -1776,6 +1776,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
     function renderNova(){
       document.querySelectorAll('[data-game-id="dominium-2060"]').forEach(function(a){ a.href = 'dominium/?lang=' + currentLang; });
       document.querySelectorAll('[data-game-id="pc-szerviz"]').forEach(function(a){ a.href = 'muhely/?nyelv=' + currentLang; });
+      document.querySelectorAll('a[data-game-id="nova-gp"]').forEach(function(a){ a.href = 'nova-gp/?nyelv=' + currentLang; });
       var grid = document.getElementById('nv-game-grid');
       if(!grid) return;
       grid.innerHTML = GAMES.nova.filter(function(g){return g.id !== 'nova-gp';}).map(function(g, i){
