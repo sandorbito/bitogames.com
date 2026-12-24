@@ -76,23 +76,25 @@ function cities() { const key = g ? g.s.terr.map((t) => t.fort + t.b.join(``) + 
 const pos = (t, up = 0) => { const p = board.spots[t]; return board.project(p.x, up, p.z); };
 function draw() {
   cx.setTransform(D, 0, 0, D, 0, 0); cx.clearRect(0, 0, W, H);
-  const taken = [], now = new Set(), free = (x, y, w, h, id) => { const q = signs.has(id) ? 5 : -2; for (const r of taken) if (x + q < r[2] && x + w - q > r[0] && y + q < r[3] && y + h - q > r[1]) return false; taken.push([x, y, x + w, y + h]); now.add(id); return true; }; // a sign that is up stays up a little longer, so it does not blink
+  const taken = [], now = new Set(), free = (x, y, w, h, id, must) => { const q = signs.has(id) ? 1 : -4; let ok = true; for (const r of taken) if (x + q < r[2] && x + w - q > r[0] && y + q < r[3] && y + h - q > r[1]) { ok = false; break; } if (!ok && !must) return false; taken.push([x, y, x + w, y + h]); now.add(id); return ok; }; // a sign that is up stays up a little longer, so it does not blink
   if (g && !choosing) drawArmies(free);
   drawTowns(free); signs = now;
 }
 let signs = new Set();
 function drawTowns(free) {
   if (view.d > 78) return;
-  const label = (s, x, z, cap, own) => {
-    const p = board.project(x, 0, z); if (!p || p[0] < -60 || p[1] < -20 || p[0] > W + 60 || p[1] > H + 20) return; if (Math.hypot(x - view.x, z - view.z) > view.d * 1.5) return;
+  const label = (s, x, z, cap, own, near = 1.5) => {
+    const p = board.project(x, 0, z); if (!p || p[0] < -60 || p[1] < -20 || p[0] > W + 60 || p[1] > H + 20) return; if (Math.hypot(x - view.x, z - view.z) > view.d * near) return;
     const size = cap ? 14 : 13; cx.font = `600 ${size}px "IBM Plex Sans", sans-serif`; const w = cx.measureText(s).width, y = p[1] + (own ? 6 : 10);
     if (!own) { cx.fillStyle = "#fdf6e8"; cx.strokeStyle = "#1b2c4d"; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(p[0], p[1], 3, 0, 7); cx.fill(); cx.stroke(); }
     if (!free(p[0] - w / 2, y - size / 2, w, size + 1, s)) return;
     cx.textAlign = "center"; cx.textBaseline = "middle"; cx.lineJoin = "round"; cx.lineWidth = 3.5; cx.strokeStyle = "rgba(11,20,40,.85)"; cx.strokeText(s, p[0], y); cx.fillStyle = cap ? "#ffe9b0" : own ? "#fff" : "#d5e0f2"; cx.fillText(s, p[0], y);
   };
   const under = (t, i) => { const p = board.spots[i]; return p.z + (t.cap ? 1.55 : t.pop > 1500 ? 1.3 : 0.85) * p.s; };
-  map.terr.forEach((t, i) => { if (t.cap) label(t.n, board.spots[i].x, under(t, i), 1, 1); });
-  if (view.d < 52) map.terr.forEach((t, i) => { if (!t.cap) label(t.n, board.spots[i].x, under(t, i), 0, 1); });
+  const name = (i, near) => label(map.terr[i].n, board.spots[i].x, under(map.terr[i], i), map.terr[i].cap, 1, near), small = view.d < 52, first = (i) => i === sel || (g && !choosing && ownerOf(i) === me()); // the chosen and the own ones have the right of way
+  if (sel >= 0 && (small || map.terr[sel].cap)) name(sel);
+  for (const cap of [1, 0]) if (cap || small) map.terr.forEach((t, i) => { if (!t.cap === !cap && i !== sel && first(i)) name(i); });
+  for (const cap of [1, 0]) if (cap || small) map.terr.forEach((t, i) => { if (!t.cap === !cap && !first(i)) name(i, cap ? 1.5 : 1.1); });
   if (view.d < 20) for (const c of map.towns) label(c[0], c[1] / 10, c[2] / 10, 0, 0);
 }
 let units = [], fights = [], fleets = [];
@@ -122,13 +124,13 @@ function drawArmies(free) {
     const q = u.to >= 0 ? board.along(u.at, u.to, u.f) : board.spot(u.at, u.slot), low = view.d < 78, c = board.project(q[0], low ? q[2] * 1.75 : 0, q[1]); if (!c) continue;
     if (Math.hypot(q[0] - view.x, q[1] - view.z) > view.d * (close ? 1.4 : 3)) continue; let [x, y] = c; if (!low) y -= 14; if (x < -40 || y < -30 || x > W + 40 || y > H + 30) continue;
     const mine = u.o === me(), foe = foes.has(u.o), txt = n0(Math.max(1, u.n)); cx.font = '600 13px "IBM Plex Sans", sans-serif'; const w = cx.measureText(txt).width + 34, h = 20, l = x - w / 2, tp = y - h / 2;
-    if (!free(l, tp, w, h, u.at + ":" + u.o + ":" + u.to) && !mine) continue;
+    if (!free(l, tp, w, h, u.at + ":" + u.o + ":" + u.to, mine) && !mine) continue;
     cx.fillStyle = "rgba(13,23,41,.93)"; cx.strokeStyle = mine ? ME : foe ? FOE : "#40557c"; cx.lineWidth = mine || foe ? 2 : 1; cx.beginPath(); cx.moveTo(l + 5, tp); cx.lineTo(l + w, tp); cx.lineTo(l + w, tp + h - 5); cx.lineTo(l + w - 5, tp + h); cx.lineTo(l, tp + h); cx.lineTo(l, tp + 5); cx.closePath(); cx.fill(); cx.stroke();
     const f = flag(u.o); if (f.complete && f.naturalWidth) cx.drawImage(f, l + 6, tp + 4, 16, 12); cx.fillStyle = mine ? "#ffe9b0" : foe ? "#ffc4ba" : "#e8f0ff"; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText(txt, l + 27, tp + h / 2 + 0.5);
   }
   if (view.d < 210) for (const f of fleets) { // fleets carry a sign with waves under the number
     const mine = f.o === me(), foe = foes.has(f.o); if (!mine && !foe && !close) continue; const q = board.fleetAt(f), c = board.project(q[0], 0, q[1]); if (!c) continue; const x = c[0], y = c[1] - 24; if (x < -40 || y < -30 || x > W + 40 || y > H + 30) continue;
-    const txt = String(cnt(f.n)); cx.font = '600 13px "IBM Plex Sans", sans-serif'; const w = cx.measureText(txt).width + 36, h = 20, l = x - w / 2, tp = y - h / 2; if (!free(l, tp, w, h, "f" + f.at + ":" + f.o + ":" + f.to) && !mine) continue;
+    const txt = String(cnt(f.n)); cx.font = '600 13px "IBM Plex Sans", sans-serif'; const w = cx.measureText(txt).width + 36, h = 20, l = x - w / 2, tp = y - h / 2; if (!free(l, tp, w, h, "f" + f.at + ":" + f.o + ":" + f.to, mine) && !mine) continue;
     cx.fillStyle = "rgba(20,62,110,.95)"; cx.strokeStyle = mine ? ME : foe ? FOE : "#5f8fc4"; cx.lineWidth = mine || foe ? 2 : 1; cx.beginPath(); cx.rect(l, tp, w, h); cx.fill(); cx.stroke(); const i = flag(f.o); if (i.complete && i.naturalWidth) cx.drawImage(i, l + 6, tp + 4, 16, 12); cx.fillStyle = "#fff"; cx.textAlign = "left"; cx.textBaseline = "middle"; cx.fillText(txt, l + 28, tp + h / 2 + 0.5);
   }
   s.terr.forEach((t, i) => { // being taken: a ring that fills up
@@ -149,10 +151,10 @@ function resize() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixel
 function zoomAt(f, x, y) { fly = null; if (walking) view.d = Math.min(42, Math.max(9, view.d / f)); else board.zoom(1 / f, x, y); }
 
 // ---------- the Commander walks: only for looking around, the rules do not know about it
-const keys = new Set(), stick = { x: 0, y: 0 }; let goal = null;
+const keys = new Set(), stick = { x: 0, y: 0 }; let goal = null, walked = false;
 const KEY = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
 function setWalk(on) {
-  if (on === walking) return; walking = on; $("setal").setAttribute("aria-pressed", on); $("kar").hidden = !on; document.body.classList.toggle("setal", on); stick.x = stick.y = 0; goal = null; const b = board.boss;
+  if (on === walking) return; walking = on; $("setal").setAttribute("aria-pressed", on); $("kar").hidden = !on; document.body.classList.toggle("setal", on); stick.x = stick.y = 0; goal = null; walked = false; const b = board.boss;
   if (on) { setOrder(null); win = ``; more = false; const h = board.hit(W / 2, H / 2); if (h && board.at(h[0], h[1]) >= 0 && view.d < 90) { b.x = h[0]; b.z = h[1]; } b.show = true; b.want = view.yaw + Math.PI; flyTo(b.x, b.z, small ? 15 : 16, 0.9); toast(small ? szo("Húzd a kart, és a Parancsnok elindul.") : szo("Mozgás: nyilak vagy W A S D. Kattints is, és odamegy.")); }
   else flyTo(b.x, b.z, 48, 0.9, 0); panel();
 }
@@ -160,8 +162,8 @@ function walkStep(dt) {
   let x = stick.x, y = stick.y; for (const k of keys) { x += KEY[k][0]; y += KEY[k][1]; }
   if (!walking) { if (keys.size && !choosing) { fly = null; view.x += x * view.d * 0.6 * dt; view.z += y * view.d * 0.6 * dt; } return; }
   const b = board.boss; if (x || y) goal = null; else if (goal) { const dx = goal[0] - b.x, dz = goal[1] - b.z, l = Math.hypot(dx, dz); if (l < 0.25) goal = null; else { const c = Math.cos(view.yaw), s = Math.sin(view.yaw); x = (dx * c - dz * s) / l; y = (dx * s + dz * c) / l; } }
-  board.walk(x, y, dt); if (!fly) { const k = Math.min(1, dt * 6); view.x += (b.x - view.x) * k; view.z += (b.z - view.z) * k; }
-  const t = board.at(b.x, b.z); if (t >= 0 && t !== sel && !win && !more) { sel = t; panel(); }
+  if (x || y) walked = true; board.walk(x, y, dt); if (!fly) { const k = Math.min(1, dt * 6); view.x += (b.x - view.x) * k; view.z += (b.z - view.z) * k; }
+  const t = board.at(b.x, b.z); if (walked && t >= 0 && t !== sel && !win && !more) { sel = t; panel(); }
 }
 addEventListener("keyup", (e) => { keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); }); addEventListener("blur", () => keys.clear());
 { const k = $("kar"), dot = k.firstElementChild, move = (e) => { const r = k.getBoundingClientRect(), R = r.width / 2, x = (e.clientX - r.left - R) / (R * 0.7), y = (e.clientY - r.top - R) / (R * 0.7), l = Math.max(1, Math.hypot(x, y)); stick.x = x / l; stick.y = y / l; dot.style.transform = `translate(${stick.x * R * 0.55}px,${stick.y * R * 0.55}px)`; }, end = () => { stick.x = stick.y = 0; dot.style.transform = ``; };
@@ -306,7 +308,7 @@ function diplomacy() {
 // ---------- one country: everything that can be done with it
 let withC = 0, relOpen = false;
 const REL = { past: szo("Közös múlt, ajándékok"), deal: szo("Kereskedelmi szerződés"), pact: szo("Szövetség vagy megnemtámadás"), embargo: szo("Embargó"), trust: szo("Megingott bizalom"), foe: szo("Közös ellenség") };
-const PEACE = { status: [szo("Mindenki megtartja, amit elfoglalt"), () => ``], tribute: [szo("Ők fizetnek hadisarcot"), (c) => cash(Pol.tribute(g, c))], land: [szo("Átadnak egy területet"), (c) => { const t = Pol.landFor(g, me(), c); return t < 0 ? szo("nincs átadható terület") : esc(map.terr[t].n); }], pay: [szo("Én fizetek nekik"), () => cash(Pol.tribute(g, me()))], back: [szo("Visszaadom, amit elvettem"), (c) => Pol.taken(g, me(), c).map((t) => esc(map.terr[t].n)).join(", ") || szo("nincs mit visszaadni")] };
+const PEACE = { status: [szo("Mindenki megtartja, amit elfoglalt"), () => ``], tribute: [szo("Ők fizetnek hadisarcot"), (c) => cash(Pol.tribute(g, c))], land: [szo("Átadnak egy területet"), (c) => { const t = Pol.landFor(g, me(), c); return t < 0 ? szo("nincs átadható terület") : esc(map.terr[t].n); }], pay: [szo("Én fizetek nekik"), () => cash(Pol.payFor(g, me()))], back: [szo("Visszaadom, amit elvettem"), (c) => Pol.taken(g, me(), c).map((t) => esc(map.terr[t].n)).join(", ") || szo("nincs mit visszaadni")] };
 function withHtml() {
   const c = withC, my = g.s.land[me()]; if (!g.own[c].length) return `${CLOSE}<h2>${esc(nameOf(c))}</h2><p class="megj">${szo("Ez az ország már nincs a térképen.")}</p>${btn("win:dip", szo("Vissza a diplomáciához"), ``, false, "vissza")}`;
   const L = g.s.land[c], st = M.stats(g, c), war = M.atWar(g, me(), c), r = relOf(c), foes = M.enemies(g, c), p = Pol.pact(g, me(), c), names = (l) => l.slice(0, 4).map((x) => esc(nameOf(x))).join(", ") + (l.length > 4 ? "…" : ``), t0 = g.own[c].find((t) => map.terr[t].cap) ?? g.own[c][0];
@@ -322,7 +324,7 @@ function withHtml() {
     h += `<p class="cim">${szo("Szerződések")}</p><div class="gombok">` + (p ? btn(`unpact:${c}`, p.k === "ally" ? szo("Szövetség felmondása") : szo("Megnemtámadás felmondása"), p.till ? `${szo("még {0} nap", p.till - g.s.day)}` : ``) : pb("nap", szo("Megnemtámadás"), Pol.POL.napCost)); if (!p || p.k !== "ally") h += pb("ally", szo("Szövetség"), Pol.POL.allyCost);
     const dw = M.dealWhy(g, me(), c); h += (dw === "hasDeal" ? btn(`undeal:${c}`, szo("Kereskedelem felmondása")) : btn(`deal:${c}`, szo("Kereskedelem"), dw && dw !== "dealDip" ? (WHY[dw] || ``).replace(/[.。]$/, ``) : `${szo("{0} pont", M.RULES.dealCost)}`, !!dw)) + "</div>";
     if (!p || p.k !== "ally") h += `<p class="megj">${szo("A szövetségesek segítenek, ha valamelyiküket megtámadják, és átengedik egymás seregét. Aki nem segít, elveszíti a szövetségesét.")}</p>`;
-    h += `<p class="cim">${szo("Ajándék")}</p><div class="gombok">` + [5, 15, 30].map((q) => { const sum = Math.max(1, Math.round(st.gross * q)); return btn(`gift:${c}:${sum}`, cash(sum), `${szo("viszony +{0}", Math.round(Pol.giftWorth(g, me(), c, sum)))}`, my.money < sum); }).join(``) + "</div>";
+    h += `<p class="cim">${szo("Ajándék")}</p><div class="gombok">` + [5, 15, 30].map((q) => { const sum = Math.max(1, Math.round(st.gross * q)); return btn(`gift:${c}:${sum}`, cash(sum), `${szo("viszony +{0}", Math.round(Pol.giftWorth(g, me(), c, sum)))}`, my.money < sum); }).join(``) + "</div>" + (Pol.given(g, me(), c) > M.stats(g, c).gross * 3 ? `<p class="megj">${szo("Nemrég kaptak tőled ajándékot, ezért most kevesebbet ér. Egy hónap múlva megint jobban örülnek.")}</p>` : ``);
     const aid = Pol.aidFor(g, me(), c), em = Pol.embargo(g, me(), c); h += `<div class="gombok">${btn(`aid:${c}`, szo("Segély"), typeof aid === "string" ? WHY[aid].replace(/[.。]$/, ``) : `${szo("{0} {1}, viszony +{2}", dec(aid.n), M.GOODS[aid.k].hu.toLowerCase(), Math.round(aid.worth))}`, typeof aid === "string")}${btn(`embargo:${c}`, em ? szo("Embargó feloldása") : szo("Embargó"), em ? `` : szo("10 pont, drágul nekik minden"), !em && (my.dip < 10 || (p && p.k === "ally")))}</div>`;
   }
   return h + `<div class="gombok">${btn(`go:${t0}:1`, szo("Mutasd a térképen"))}${btn("win:dip", szo("Vissza"))}</div>`;
@@ -370,7 +372,7 @@ document.querySelectorAll("[data-win]").forEach((b) => { b.onclick = () => { if 
 let listing = false;
 
 function panel() {
-  if (choosing) return choosePanel();
+  if (choosing) return choosePanel(); if (g && !g.own[me()].length) return put(``); // the country is gone
   if (win) return WIN[win]();
   if (sel < 0) return put(``);
   if (!more) return card();
@@ -427,11 +429,12 @@ function expand(k) { // the best places to make more of one thing
 /** The one thing worth telling now: [text, button, bad]. */
 function trouble(b) {
   const L = g.s.land[me()], m = M.mood(g, me()), st = M.stats(g, me()), gap = M.GOODS.map((q, k) => [(Math.max(0, b.need[k] - b.made[k]) * g.s.market.price[k]) / 1000, k]).sort((p, q) => q[0] - p[0])[0], x = (gap[0] > 0.005 && M.advise(g, me(), Infinity, gap[1])) || M.advise(g, me()), build = x ? btn(`advice:${x.t}:${x.k}`, `${szo("{0} építése itt: {1}", M.BUILD[x.k].hu, esc(map.terr[x.t].n))}`, `${szo("{0}, kb. {1} nap alatt térül meg", cash(x.money), x.days)}`, L.money < x.money, "fo") : ``;
+  const other = x && gap[0] > 0.005 && x.k !== gap[1] ? ` ${szo("{0} most nem építhető úgy, hogy megtérüljön. Ez hozza a legtöbbet:", M.BUILD[gap[1]].hu)}` : ``;
   if (g.s.loans.some((l) => l.to === me() && l.late > 0)) return [`${szo("Elmaradtál a törlesztéssel. {0} nap késés után csődbe mész.", M.RULES.lateDays)}`, btn("win:kolcson", szo("Kölcsönök"), ``, false, "fo"), 1];
   if (L.happy < 40 || m.goal < 35) { const bad = Object.entries(m.parts).sort((p, q) => p[1] - q[1])[0][0]; return [`${szo("Elégedetlen a nép, a fő ok: {0}. Emiatt kevesebb az adó és az újonc.", MOOD[bad].toLowerCase())}`, bad === "tax" ? btn(`tax:${M.RULES.tax}`, `${szo("Adó {0}%-ra", M.RULES.tax)}`, ``, false, "fo") : build, 1]; }
   if (-st.debt > st.gross * 0.3) return [szo("A törlesztés elviszi a bevételed több mint 30%-át."), btn("win:kolcson", szo("Kölcsönök"), ``, false, "fo"), 1];
   const out = M.GOODS.filter((q, k) => L.short[k] > 0.02).map((q) => q.hu.toLowerCase()), cost = gap;
-  return out.length ? [`${szo("Nem jut elég: {0}.{1}", out.join(", "), L.short[0] > 0.02 || L.short[1] > 0.02 ? ` ${szo("Emiatt kevesebb az adó.")}` : ``)}`, build, 1] : [cost[0] > 0.005 ? `${szo("A legdrágább hiány: {0}, naponta {1} M.", M.GOODS[cost[1]].hu.toLowerCase(), dec(cost[0]))}` : szo("Mindenből termelsz eleget."), build, 0];
+  return out.length ? [`${szo("Nem jut elég: {0}.{1}", out.join(", "), L.short[0] > 0.02 || L.short[1] > 0.02 ? ` ${szo("Emiatt kevesebb az adó.")}` : ``)}${other}`, build, 1] : [cost[0] > 0.005 ? `${szo("A legdrágább hiány: {0}, naponta {1} M.", M.GOODS[cost[1]].hu.toLowerCase(), dec(cost[0]))}${other}` : szo("Mindenből termelsz eleget."), build, 0];
 }
 const taxText = () => { const L = g.s.land[me()], goal = M.mood(g, me()).goal, d = goal - L.happy; return `${szo("Naponta {0} M adó. {1}", dec(M.stats(g, me()).gross), Math.abs(d) < 1.5 ? szo("Az elégedettség nem változik.") : `${szo("Az elégedettség {0} felé {1}.", Math.round(goal), d > 0 ? szo("nő") : szo("csökken"))}`)}`; };
 function economy() {
@@ -473,7 +476,7 @@ function marketHtml() {
   if (side === "news") return h + (g.s.news.map((n) => `<${n.id >= 0 && all.some((f) => f.id === n.id) ? `button data-act="firm:${n.id}"` : "div"} class="ln cs hir"><span><b>${esc(firmName(n.name))} ${esc(newsText(n.text))}</b><small>${date(n.day)}</small></span><span class="jobb"><b>${n.x < 0 ? `<span class="le">▼</span>` : `<span class="fel">▲</span>`}</b></span></${n.id >= 0 && all.some((f) => f.id === n.id) ? "button" : "div"}>`).join(``) || `<p class="megj">${szo("Ma még nincs hír.")}</p>`);
   const by = { big: (a, b) => b.price - a.price, up: (a, b) => Ex.change(b) - Ex.change(a), down: (a, b) => Ex.change(a) - Ex.change(b) }[sorting];
   h += `<p class="cim">${szo("Nova index: {0}", dec(ix.at(-1) || 0))}</p>${chart(ix, szo("pont"))}<div class="fulek harom" role="group" aria-label="${szo("Sorrend")}">${[["big", szo("Legnagyobb")], ["up", szo("Emelkedő")], ["down", szo("Eső")]].map(([k, n]) => `<button data-act="sorting:${k}" aria-pressed="${sorting === k}">${n}</button>`).join(``)}</div><p class="megj">${szo("Az ár egy részvényé, a százalék az utolsó 30 napé.")}</p>`;
-  return h + [...all].sort(by).slice(0, 40).map(firmRow).join(``);
+  return h + [...all].sort(by).slice(0, 40).map(firmRow).join(``) + (all.length > 40 ? `<p class="megj">${szo("És még {0} cég. Más sorrendben mások kerülnek előre.", all.length - 40)}</p>` : ``);
 }
 function firmHtml() {
   const f = g.s.firms.find((x) => x.id === firmId); if (!f) return `${CLOSE}<h2>${szo("Ez a cég megszűnt")}</h2>${btn("win:cegek", szo("Vissza a tőzsdére"), ``, false, "vissza")}`;
@@ -590,7 +593,7 @@ $("lap").addEventListener("click", (e) => {
   else if (a === "repay") { why = M.command(g, me(), { type: "repay", id: +v }); if (!why) toast(szo("Visszafizetted a kölcsönt."), "jo"); }
   else if (a === "level") level = +v;
   else if (a === "pick") { sel = map.terr.findIndex((t) => t.o === +v && t.cap); rebuild(); goTo(sel, 110); listing = false; $("keres").value = ``; $("talalat").innerHTML = ``; }
-  else if (a === "play") return start(c);
+  else if (a === "play") return begin(c);
   else if (a === "send" || a === "half") return setOrder({ from: sel, half: a === "half" });
   else if (a === "stop") g.s.armies.filter((x) => x.o === me() && x.at === sel).forEach((x) => M.command(g, me(), { type: "stop", army: x.id }));
   else if (a === "rec") why = M.command(g, me(), { type: "recruit", t: sel, n: +v });
@@ -624,7 +627,7 @@ document.querySelectorAll("[data-z]").forEach((b) => { b.onclick = () => zoomAt(
 $("haza").onclick = () => { setWalk(false); if (g && g.own[me()].length) { const c = map.terr.findIndex((t, i) => t.cap && t.o === me() && ownerOf(i) === me()); goTo(c >= 0 ? c : g.own[me()][0], small ? 62 : 52); } };
 $("megse").onclick = () => { setOrder(null); panel(); };
 addEventListener("keydown", (e) => {
-  if (!g || choosing || $("ablak").open || e.target.tagName === "INPUT") return;
+  if (!g || choosing || $("ablak").open || ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
   const mk = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (KEY[mk] && !e.ctrlKey && !e.metaKey && !e.altKey) { keys.add(mk); e.preventDefault(); return; }
   if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); setSpeed(speed ? 0 : lastSpeed); }
   if (e.key === "Escape") { if (order) setOrder(null); else if (win) win = ``; else if (more) more = false; else if (walking) setWalk(false); else sel = -1; panel(); }
@@ -637,7 +640,7 @@ function toast(s, cls = ``, t = -1) {
   $("hirek").append(li); while ($("hirek").children.length > (small ? 2 : 3)) $("hirek").firstChild.remove(); setTimeout(() => li.remove(), 5000);
 }
 function news() {
-  const list = g.s.events.splice(0); for (const e of list) if (e.kind === "capture") board.take(e.t, M.links(g, e.t).find((n) => ownerOf(n) === e.a)); if (list.some((e) => ["capture", "war", "peace", "fall", "cede", "join"].includes(e.kind))) rebuild();
+  const list = g.s.events.splice(0), was = list.some((e) => ((e.kind === "war" || e.kind === "fall") && e.b === me()) || (e.kind === "broke" && e.a === me()) || e.kind === "offer" || e.kind === "win") ? 0 : speed; for (const e of list) if (e.kind === "capture") board.take(e.t, M.links(g, e.t).find((n) => ownerOf(n) === e.a)); if (list.some((e) => ["capture", "war", "peace", "fall", "cede", "join"].includes(e.kind))) rebuild();
   for (const e of list) {
     const A = e.a === me(), B = e.b === me(), a = e.a === undefined ? `` : nameOf(e.a), b = e.b === undefined ? `` : nameOf(e.b), city = e.t === undefined ? `` : map.terr[e.t].n;
     if (e.kind === "capture") { if (view.d < 90) board.blast(e.t); if (A) toast(`${szo("Elfoglaltad: {0}", city)}`, "jo", e.t); else if (B) toast(`${szo("Elveszett: {0} ({1})", city, a)}`, "rossz", e.t); }
@@ -646,19 +649,20 @@ function news() {
     else if (e.kind === "ready") toast(`${szo("Megvan az indok: hadat üzenhetsz neki: {0}.", b)}`, "jo", g.own[e.b][0]);
     else if (e.kind === "war") { if (B) { setSpeed(0); say(`${szo("{0} hadat üzent!", a)}`, `<p>${szo("Serege {0}, a tiéd {1}. Toborozz a határon, vagy erősítsd meg a városaidat.", men(M.stats(g, e.a).army), men(M.stats(g, me()).army))}</p>`, [[szo("Rendben"), null]]); } else if (A) toast(`${szo("Háborúban állsz vele: {0}", b)}`, "rossz"); }
     else if (e.kind === "peace" && (A || B)) toast(`${szo("Béke: {0}", A ? b : a)}`, "jo");
-    else if (e.kind === "offer") { setSpeed(0); const k = e.k || "status", t = k === "land" ? Pol.landFor(g, e.a, me()) : -1; say(`${szo("{0} békét ajánl", a)}`, `<p>${szo("{0} Utána 180 napig nem harcolhattok egymással.", k === "tribute" ? `${szo("Azt kérik, hogy fizess nekik {0}-t.", cash(Pol.tribute(g, me())))}` : k === "land" ? `${szo("Azt kérik, hogy add át nekik ezt a területet: {0}.", t >= 0 ? esc(map.terr[t].n) : "?")}` : k === "pay" ? `${szo("Ők fizetnek neked {0}-t.", cash(Pol.tribute(g, e.a)))}` : k === "back" ? szo("Visszaadják, amit elvettek tőled.") : szo("Mindenki megtartja, amit elfoglalt."))}</p>`, [[szo("Elfogadom"), () => { M.command(g, me(), { type: "accept", on: e.a }); news(); }], [szo("Nem"), () => M.command(g, me(), { type: "refuse" })]]); }
-    else if (e.kind === "fall") { if (B) { setSpeed(0); say(szo("Elveszett az országod"), `<p>${szo("Az utolsó területedet {0} foglalta el. {1} napig tartottál ki.", esc(a), g.s.day)}</p>`, [[szo("Új játék"), chooseCountry]]); localStorage.removeItem(SAVE); } else toast(A ? `${szo("Legyőzted: {0}!", b)}` : `${szo("{0} eltűnt a térképről ({1})", b, a)}`, A ? "jo" : ``); }
+    else if (e.kind === "offer") { setSpeed(0); const k = e.k || "status", t = k === "land" ? Pol.landFor(g, e.a, me()) : -1; say(`${szo("{0} békét ajánl", a)}`, `<p>${szo("{0} Utána 180 napig nem harcolhattok egymással.", k === "tribute" ? `${szo("Azt kérik, hogy fizess nekik {0}-t.", cash(Pol.tribute(g, me())))}` : k === "land" ? `${szo("Azt kérik, hogy add át nekik ezt a területet: {0}.", t >= 0 ? esc(map.terr[t].n) : "?")}` : k === "pay" ? `${szo("Ők fizetnek neked {0}-t.", cash(Math.min(Pol.payFor(g, e.a), g.s.land[e.a].money)))}` : k === "back" ? szo("Visszaadják, amit elvettek tőled.") : szo("Mindenki megtartja, amit elfoglalt."))}</p>`, [[szo("Elfogadom"), () => { M.command(g, me(), { type: "accept", on: e.a }); news(); }], [szo("Nem"), () => M.command(g, me(), { type: "refuse" })]], true); }
+    else if (e.kind === "fall") { if (B) { setSpeed(0); asks.length = 0; say(szo("Elveszett az országod"), `<p>${szo("Az utolsó területedet {0} foglalta el. {1} napig tartottál ki.", esc(a), g.s.day)}</p>`, [[szo("Új játék"), chooseCountry], [szo("Kilépés"), leave]], true); try { localStorage.removeItem(SAVE); } catch { /* no storage */ } } else toast(A ? `${szo("Legyőzted: {0}!", b)}` : `${szo("{0} eltűnt a térképről ({1})", b, a)}`, A ? "jo" : ``); }
     else if (e.kind === "cede" && (A || B)) toast(A ? `${szo("A tiéd lett: {0}", city)}` : `${szo("Átadtad: {0} ({1})", city, a)}`, A ? "jo" : "rossz", e.t);
     else if (e.kind === "pact") toast(`${e.k === "ally" ? szo("Szövetség") : szo("Megnemtámadási szerződés")}: ${A ? b : a}`, "jo");
     else if (e.kind === "unpact") toast(`${e.k === "ally" ? szo("Vége a szövetségnek") : szo("Vége a megnemtámadásnak")}: ${A ? b : a}`, "rossz");
     else if (e.kind === "ended") toast(`${szo("Lejárt a megnemtámadási szerződés: {0}", A ? b : a)}`);
     else if (e.kind === "embargo") toast(`${szo("{0} embargót hirdetett ellened. Neked minden drágább lett.", a)}`, "rossz");
     else if (e.kind === "join") { if (B) toast(`${szo("{0} is beszállt ellened!", a)}`, "rossz"); else if (e.c === me()) toast(`${szo("{0} melletted harcol!", a)}`, "jo"); else if (A) toast(`${szo("Háborúban állsz vele: {0}", b)}`, "rossz"); }
-    else if (e.kind === "call") { const was = speed; setSpeed(0); say(`${szo("{0} segítséget kér", a)}`, `<p>${szo("{0} megtámadta a szövetségesedet. A támadó serege {1}, a tiéd {2}. Ha nem segítesz, vége a szövetségnek.", esc(b), men(M.stats(g, e.b).army), men(M.stats(g, me()).army))}</p>`, [[szo("Segítek"), () => { M.command(g, me(), { type: "answer", yes: true }); news(); setSpeed(was); }], [szo("Kimaradok"), () => { M.command(g, me(), { type: "answer", yes: false }); news(); setSpeed(was); }]]); }
-    else if (e.kind === "propose") { const was = speed; setSpeed(0); say(`${a}: ${e.k === "ally" ? szo("legyünk szövetségesek") : szo("ne támadjuk meg egymást")}`, `<p>${szo("{0} Ez neked nem kerül pontba.", e.k === "ally" ? szo("Ha valamelyikteket megtámadják, a másik segít.") : szo("Két évig egyikőtök sem támadhatja meg a másikat."))}</p>`, [[szo("Elfogadom"), () => { const why = M.command(g, me(), { type: "pact", on: e.a, k: e.k }); if (why) toast(WHY[why] || why, "rossz"); news(); setSpeed(was); }], [szo("Nem"), () => { M.command(g, me(), { type: "noProposal" }); setSpeed(was); }]]); }
+    else if (e.kind === "call") { setSpeed(0); say(`${szo("{0} segítséget kér", a)}`, `<p>${szo("{0} megtámadta a szövetségesedet. A támadó serege {1}, a tiéd {2}. Ha nem segítesz, vége a szövetségnek.", esc(b), men(M.stats(g, e.b).army), men(M.stats(g, me()).army))}</p>`, [[szo("Segítek"), () => { M.command(g, me(), { type: "answer", yes: true }); news(); setSpeed(was); }], [szo("Kimaradok"), () => { M.command(g, me(), { type: "answer", yes: false }); news(); setSpeed(was); }]], true); }
+    else if (e.kind === "allyHit") toast(`${szo("{0} megtámadta a szövetségesedet: {1}. A megállapodásod miatt most nem kell segítened.", a, b)}`);
+    else if (e.kind === "propose") { setSpeed(0); say(`${a}: ${e.k === "ally" ? szo("legyünk szövetségesek") : szo("ne támadjuk meg egymást")}`, `<p>${szo("{0} Ez neked nem kerül pontba.", e.k === "ally" ? szo("Ha valamelyikteket megtámadják, a másik segít.") : szo("Két évig egyikőtök sem támadhatja meg a másikat."))}</p>`, [[szo("Elfogadom"), () => { const why = M.command(g, me(), { type: "pact", on: e.a, k: e.k }); if (why) toast(WHY[why] || why, "rossz"); news(); setSpeed(was); }], [szo("Nem"), () => { M.command(g, me(), { type: "noProposal" }); setSpeed(was); }]], true); }
     else if (e.kind === "voteSoon") toast(`${szo("60 nap múlva választás. Az elégedettség {0}, legalább 45 kell.", Math.round(g.s.land[me()].happy))}`);
     else if (e.kind === "broken") toast(szo("Megszegted a választási ígéretedet, csökken a bizalom."), "rossz");
-    else if (e.kind === "vote") { const was = speed; setSpeed(0); say(e.won ? szo("Megnyerted a választást") : szo("Elvesztetted a választást"), `<p>${szo("{0}{1}Mit ígérsz a következő két évre?", e.kept === null ? `` : e.kept ? `${szo("Betartottad az ígéretedet, ezért nőtt a bizalom.")} ` : `${szo("Nem tartottad be az ígéretedet, ezért csökkent a bizalom.")} `, e.won ? `` : `${szo("Az új kormány eltörölte a törvényeidet, és elvesztettél 30 diplomáciát.")} `)}</p><p class="megj">${szo("Ha betartod, +12 bizalom és 25 diplomácia. Ha megszeged, −15 bizalom.")}</p>`, [...Pol.PROMISES.map((x) => [`${x.hu}: ${x.txt.toLowerCase().replace(`${szo("a következő választásig")} `, ``)}`, () => { M.command(g, me(), { type: "promise", id: x.id }); setSpeed(was); }]), [szo("Nem ígérek semmit"), () => setSpeed(was)]]); }
+    else if (e.kind === "vote") { setSpeed(0); say(e.again ? szo("Választási ígéret") : e.won ? szo("Megnyerted a választást") : szo("Elvesztetted a választást"), `<p>${szo("{0}{1}Mit ígérsz a következő két évre?", e.again || e.kept === null ? `` : e.kept ? `${szo("Betartottad az ígéretedet, ezért nőtt a bizalom.")} ` : `${szo("Nem tartottad be az ígéretedet, ezért csökkent a bizalom.")} `, e.again || e.won ? `` : `${szo("Az új kormány eltörölte a törvényeidet, és elvesztettél 30 diplomáciát.")} `)}</p><p class="megj">${szo("Ha betartod, +12 bizalom és 25 diplomácia. Ha megszeged, −15 bizalom.")}</p>`, [...Pol.PROMISES.map((x) => [`${x.hu}: ${x.txt.toLowerCase().replace(`${szo("a következő választásig")} `, ``)}`, () => { M.command(g, me(), { type: "promise", id: x.id }); setSpeed(was); }]), [szo("Nem ígérek semmit"), () => { M.command(g, me(), { type: "noPromise" }); setSpeed(was); }]], true); }
     else if (e.kind === "armed") toast(`${szo("Elkészült: {0} ({1})", Fl.ARMS[e.k].hu.toLowerCase(), city)}`, "jo", e.t);
     else if (e.kind === "blockade") toast(A ? `${szo("A flottád elzárta a kikötőt: {0}", city)}` : `${szo("{0} flottája elzárta ezt a kikötőt: {1}", a, city)}`, A ? "jo" : "rossz", e.t);
     else if (e.kind === "seafight") { if (A) toast(`${szo("Tengeri csata: {0}", city)}`, ``, e.t); }
@@ -673,53 +677,74 @@ function news() {
     else if (e.kind === "paid") toast(A ? szo("Kifizetted a kölcsönödet.") : `${szo("{0} visszafizette a kölcsönt.", a)}`, "jo");
     else if (e.kind === "late") toast(szo("Nem volt pénzed a mai törlesztésre!"), "rossz");
     else if (e.kind === "broke") { if (A) { setSpeed(0); say(szo("Csődbe mentél"), `<p>${szo("Az adósságod felét elengedték, de öt évig D a hitelminősítésed, és 20 ponttal csökkent az elégedettség. A hitelezőidnek okuk van háborúra.")}</p>`, [[szo("Rendben"), null]]); } else toast(`${szo("{0} csődbe ment, a tartozása fele elveszett.", a)}`, "rossz"); }
-    else if (e.kind === "ask") { const o = M.lendTerms(g, me(), e.a, e.sum, 2); if (typeof o !== "string") { const was = speed; setSpeed(0); say(`${szo("{0} kölcsönt kér", a)}`, `<p>${szo("{0} kellene nekik 2 évre, {1}% éves kamatra. Összesen {2}-t fizetnek vissza. Hitelminősítésük: {3}.", cash(e.sum), o.rate, cash(M.totalBack(e.sum, o.rate, 2)), o.mark)}</p>`, [[szo("Adok"), () => { const why = M.command(g, me(), { type: "lend", on: e.a, sum: e.sum, years: 2 }); if (why) toast(WHY[why] || why, "rossz"); setSpeed(was); }], [szo("Nem adok"), () => setSpeed(was)]]); } }
+    else if (e.kind === "ask") { const o = M.lendTerms(g, me(), e.a, e.sum, 2); if (typeof o !== "string") { setSpeed(0); say(`${szo("{0} kölcsönt kér", a)}`, `<p>${szo("{0} kellene nekik 2 évre, {1}% éves kamatra. Összesen {2}-t fizetnek vissza. Hitelminősítésük: {3}.", cash(e.sum), o.rate, cash(M.totalBack(e.sum, o.rate, 2)), o.mark)}</p>`, [[szo("Adok"), () => { const why = M.command(g, me(), { type: "lend", on: e.a, sum: e.sum, years: 2 }); if (why) toast(WHY[why] || why, "rossz"); setSpeed(was); }], [szo("Nem adok"), () => setSpeed(was)]], true); } }
     else if (e.kind === "win") { setSpeed(0); say(szo("Tiéd a világ fele!"), `<p>${szo("{0}: a területek felét te irányítod. Ezzel megnyerted a játékot, de folytathatod is.", date(g.s.day))}</p>`, [[szo("Folytatom"), null], [szo("Új játék"), chooseCountry]]); }
   }
 }
 const langButtons = () => `<div class="fulek harom nyelvek" role="group" aria-label="${szo("Nyelv")}">${Object.entries(LANGS).map(([l, n]) => `<button data-lang="${l}" lang="${l}" aria-pressed="${l === lang}">${n}</button>`).join("")}</div>`;
 document.addEventListener("click", (e) => { const l = e.target.closest?.("[data-lang]")?.dataset.lang; if (l && l !== lang) { keepLang(l); location.replace(location.pathname); } });
 localPage(); $("nyelvek").innerHTML = langButtons();
-function say(title, html, buttons) {
-  const d = $("ablak"); d.innerHTML = `<h2>${esc(title)}</h2>${html}<div class="gombok"></div>`;
-  buttons.forEach(([label, fn], i) => { const b = document.createElement("button"); b.textContent = label; if (!i) b.className = "fo"; b.onclick = () => { d.close(); fn?.(); if (g && !choosing) { top(); panel(); } }; d.lastElementChild.append(b); });
-  if (!d.open) d.showModal();
+const asks = []; let asked = null;
+/** A window with buttons, the first one is the harmless answer. must: it has to be answered. A second one waits for its turn. */
+function say(title, html, buttons, must = false) {
+  const d = $("ablak"); if (d.open) { asks.push([title, html, buttons, must]); return; } d.innerHTML = `<h2>${esc(title)}</h2>${html}<div class="gombok"></div>`;
+  const one = { must, done(i) { if (asked !== one) return; asked = null; if (d.open) d.close(); buttons[i][1]?.(); if (g && !choosing && g.own[me()].length) { top(); panel(); } const next = !d.open && asks.shift(); if (next) say(...next); } };
+  buttons.forEach(([label], i) => { const b = document.createElement("button"); b.textContent = label; if (!i) b.className = "fo"; b.onclick = () => one.done(i); d.lastElementChild.append(b); });
+  asked = one; d.showModal();
 }
+$("ablak").addEventListener("close", () => { const d = $("ablak"); if (d.open || !asked) return; if (asked.must) d.showModal(); else asked.done(0); }); // Escape: a question stays, a notice counts as read
 $("ki").onclick = () => {
   const was = speed; setSpeed(0);
   const rank = map.countries.map((c, i) => [g.own[i].length, i]).filter((x) => x[0]).sort((a, b) => b[0] - a[0]), pos = rank.findIndex((x) => x[1] === me()) + 1;
   say("Dominium 2060", `<p class="cim">${szo("A legnagyobb országok")}</p>${rank.slice(0, 6).map(([n, i]) => row(flagImg(i) + esc(nameOf(i)), `${szo("{0} terület", n)}`)).join(``)}${pos > 6 ? row(`${szo("{0} ({1}. hely)", esc(nameOf(me())), pos)}`, `${szo("{0} terület", rank[pos - 1][0])}`) : ``}
     <p class="cim">${szo("Nyelv")}</p>${langButtons()}<p class="cim">${szo("Így játszd")}</p><ol><li>${szo("Koppints egy saját városodra, és toborozz katonákat.")}</li><li>${szo("Koppints egy szomszéd országra, és indokold meg a háborút.")}</li><li>${szo("Ha kész az indoklás, üzenj hadat.")}</li><li>${szo("Koppints a seregedre, nyomd meg a Sereg küldése gombot, aztán a célt.")}</li><li>${szo("Ha a város védtelen, pár nap alatt a tiéd lesz. A saját városaidban is hagyj őrséget!")}</li></ol>
-    <p class="megj">${szo("Cél: a világ területeinek fele. A játék magától ment ezen az eszközön. Térkép: Natural Earth. Hegyek helye: Terrain Tiles (SRTM, GMTED2010, ETOPO1, GEBCO). Zászlók: flag-icons. 3D: Three.js.")}</p>`, [[szo("Vissza"), () => setSpeed(was)], [szo("Szín és zászló"), () => { lookAt = me(); win = "kinezet"; more = false; }], ...(secret ? [[szo("Csalókódok"), openSecret]] : []), [szo("Új játék"), chooseCountry], [szo("Kilépés"), leave]]);
+    <p class="megj">${szo("Cél: a világ területeinek fele. A játék magától ment ezen az eszközön. Térkép: Natural Earth. Hegyek helye: Terrain Tiles (SRTM, GMTED2010, ETOPO1, GEBCO). Zászlók: flag-icons. 3D: Three.js.")}</p>`, [[szo("Vissza"), () => setSpeed(was)], [szo("Szín és zászló"), () => { lookAt = me(); win = "kinezet"; more = false; }], ...(secret ? [[szo("Csalókódok"), openSecret]] : []), [szo("Új játék"), () => safely(chooseCountry)], [szo("Kilépés"), () => safely(leave)]]);
 };
-$("kilep").onclick = () => { if (choosing || !g) return leave(); const was = speed; setSpeed(0); say(szo("Kilépés"), `<p>${szo("A játékod el van mentve ezen az eszközön. A nyitóképen a Folytatás gombbal mehetsz tovább.")}</p>`, [[szo("Maradok"), () => setSpeed(was)], [szo("Kilépek"), leave]]); };
+const noSave = () => `<p>${szo("Nem sikerült menteni, mert ezen az eszközön nincs hely a mentésnek, vagy a böngésző nem engedi. Ha most kilépsz, ez a játék elvész.")}</p>`;
+function safely(go) { if (save()) return go(); say(szo("Nem sikerült menteni"), noSave(), [[szo("Maradok"), null], [szo("Kilépek mentés nélkül"), go]]); }
+$("kilep").onclick = () => { if (choosing || !g) return leave(); const was = speed; setSpeed(0); if (!save()) return safely(leave); say(szo("Kilépés"), `<p>${szo("A játékod el van mentve ezen az eszközön. A nyitóképen a Folytatás gombbal mehetsz tovább.")}</p>`, [[szo("Maradok"), () => setSpeed(was)], [szo("Kilépek"), leave]]); };
 
 // ---------- start, save, loop
-function save() { if (g && !choosing && !g.s.over) try { localStorage.setItem(SAVE, JSON.stringify({ n: map.terr.length, a: map.arcs.length, s: g.s })); } catch { /* private window: play without saving */ } }
-function saved() { try { const d = JSON.parse(localStorage.getItem(SAVE)); return d && d.n === map.terr.length && d.a === map.arcs.length && [2, 3, 4, 5, 6].includes(d.s.v) ? d.s : null; } catch { return null; } }
+/** false: there was something to save, and it did not work. */
+function save() { if (!g || choosing || g.s.over) return true; try { localStorage.setItem(SAVE, JSON.stringify({ n: map.terr.length, a: map.arcs.length, s: g.s })); return true; } catch { return false; } }
+let warned = false;
+const whole = (s) => s.terr?.length === map.terr.length && s.land?.length === map.countries.length && !!s.land[s.player]?.alive && Number.isInteger(s.day) && s.terr.every((t) => s.land[t.o] && Array.isArray(t.b)) && ["armies", "recruits", "claims", "events"].every((k) => Array.isArray(s[k])) && !!s.wars && !!s.market;
+function saved() { try { const d = JSON.parse(localStorage.getItem(SAVE)); return d && d.n === map.terr.length && d.a === map.arcs.length && [2, 3, 4, 5, 6].includes(d.s.v) && whole(d.s) ? d.s : null; } catch { return null; } }
 function open() { $("nyito").hidden = true; $("jatek").hidden = false; }
 function offerSaved() { $("folytat").hidden = !saved(); }
 function leave() { // back to the first picture; the game waits there under "Folytatás"
-  save(); setSpeed(0); setOrder(null); setWalk(false); choosing = listing = more = false; g = null; win = ``; sel = -1; shown = ``; document.body.classList.remove("valaszt", "nyitva"); $("lap").hidden = true; $("hirek").innerHTML = ``; $("jatek").hidden = true; $("nyito").hidden = false; offerSaved();
+  save(); asks.length = 0; setSpeed(0); setOrder(null); setWalk(false); choosing = listing = more = false; g = null; win = ``; sel = -1; shown = ``; document.body.classList.remove("valaszt", "nyitva"); $("lap").hidden = true; $("hirek").innerHTML = ``; $("jatek").hidden = true; $("nyito").hidden = false; offerSaved();
 }
 function chooseCountry() {
-  save(); setWalk(false); board.boss.show = false; choosing = true; win = ``; more = listing = false; g = null; sel = -1; setSpeed(0); setOrder(null); shown = ``; open(); document.body.classList.add("valaszt"); $("hirek").innerHTML = ``;
+  save(); asks.length = 0; setWalk(false); board.boss.show = false; choosing = true; win = ``; more = listing = false; g = null; sel = -1; setSpeed(0); setOrder(null); shown = ``; open(); document.body.classList.add("valaszt"); $("hirek").innerHTML = ``;
   rebuild(); lettering(); cities(); Object.assign(view, { x: 20, z: -120, d: board.maxD, yaw: 0 }); flyTo(70, -190, W < 820 ? 330 : 300, 2.4); panel();
 }
 function enter() {
   choosing = false; open(); document.body.classList.remove("valaszt"); $("ki").innerHTML = `${flagImg(me())}<b>${esc(nameOf(me()))}</b>`; shown = ``;
-  setSpeed(0); win = ``; more = false; rebuild(); lettering(); cities(); { const c = sel >= 0 && ownerOf(sel) === me() ? sel : g.own[me()][0], p = board.spots[c], b = board.boss; b.x = p.x - 0.6 * p.s; b.z = p.z + 2.1 * p.s; b.y = 0; b.show = true; b.face = 0.4; } $("haza").click(); top(); news(); panel(); save();
+  setSpeed(0); win = ``; more = false; rebuild(); lettering(); cities(); { const c = sel >= 0 && ownerOf(sel) === me() ? sel : g.own[me()][0], p = board.spots[c], b = board.boss; b.x = p.x - 0.6 * p.s; b.z = p.z + 2.1 * p.s; b.y = 0; b.show = true; b.face = 0.4; } $("haza").click(); top(); askAgain(); news(); panel(); warned = !save(); if (warned) toast(szo("A játékot most nem lehet menteni ezen az eszközön."), "rossz");
+}
+function askAgain() { // questions that were open when the game was saved
+  const s = g.s, L = s.land[me()], add = (kind, x) => { if (!s.events.some((e) => e.kind === kind)) s.events.push({ day: s.day, kind, ...x }); };
+  if (s.offer) add("offer", { a: s.offer.from, b: me(), k: s.offer.k }); if (s.call) add("call", { a: s.call.from, b: s.call.foe }); if (s.proposal) add("propose", { a: s.proposal.from, k: s.proposal.k }); if (L.choose) add("vote", { a: me(), again: true });
+}
+function resume() {
+  const s = saved(); if (!s) return offerSaved();
+  try { g = M.loadGame(map, s); level = g.level; enter(); } catch (e) { console.error(e); leave(); $("folytat").hidden = true; $("hiba").hidden = false; $("hiba").textContent = szo("Ez a mentés megsérült, nem lehet folytatni. Kezdj új játékot."); }
+}
+function begin(c) { // there is room for one saved game only
+  const s = saved(); if (!s) return start(c);
+  say(szo("Új játék"), `<p>${szo("Van egy mentett játékod ({0}, {1}). Az új játék felülírja.", esc(map.countries[s.player].n), date(s.day))}</p>`, [[szo("Mégse"), null], [szo("Folytatom a régit"), resume], [szo("Új játék kezdése"), () => start(c)]]);
 }
 function start(c) {
-  g = M.newGame(map, { player: c, level, seed: crypto.getRandomValues(new Int32Array(1))[0] }); sel = map.terr.findIndex((t) => t.o === c && t.cap);
+  asks.length = 0; $("hiba").hidden = true; g = M.newGame(map, { player: c, level, seed: crypto.getRandomValues(new Int32Array(1))[0] }); sel = map.terr.findIndex((t) => t.o === c && t.cap);
   enter(); toast(szo("Nyomd meg az 1× gombot, és elindul az idő."));
 }
 let last = 0, lastReal = 0, acc = 0, dayPart = 0;
 function loop(now) {
   const dt = Math.min(250, now - last); last = now;
-  if (g && !choosing && speed) {
+  if (g && !choosing && speed && !$("ablak").open) {
     acc += dt; let ran = 0;
-    while (acc >= DAY_MS[speed] && ran < 2 && speed) { acc -= DAY_MS[speed]; M.tick(g); ran++; news(); if (g && g.s.day % 10 === 0) save(); }
+    while (acc >= DAY_MS[speed] && ran < 2 && speed) { acc -= DAY_MS[speed]; M.tick(g); ran++; news(); if (g && g.s.day % 10 === 0 && !save() && !warned) { warned = true; toast(szo("A játékot most nem lehet menteni ezen az eszközön."), "rossz"); } }
     if (ran && g) { top(); cities(); if (!held) panel(); }
     dayPart = g && speed ? Math.min(1, acc / DAY_MS[speed]) : 0;
   }
@@ -735,7 +760,7 @@ try {
   try { board = await createBoard(cv, map, { phone: small, onProgress: (p) => { bar.textContent = `${szo("Töltés… {0}%", Math.round(p * 100))}`; } }); } catch (e) { console.error(e); throw new Error("3D"); }
   view = board.view; board.onFlag = (c) => { const i = flag(c); if (i.complete && i.naturalWidth) board.setFlag(c, i); }; $("jatek").hidden = false; resize(); rebuild(); lettering(); cities(); await new Promise((r) => setTimeout(r, 30)); board.warm(); $("jatek").hidden = true; bar.disabled = false; bar.textContent = word; resize(); addEventListener("resize", resize);
   $("ujJatek").onclick = chooseCountry; offerSaved();
-  $("folytat").onclick = () => { const again = saved(); if (again) { g = M.loadGame(map, again); level = again.level; enter(); } };
+  $("folytat").onclick = resume;
   window.nova = { get g() { return g; }, map, view, M, Pol, Ex, Fl, board, setWalk, boss: board.boss, stopFly() { fly = null; }, screen: (t) => pos(t) };
   requestAnimationFrame(loop);
 } catch (e) { $("hiba").hidden = false; $("hiba").textContent = e.message === "3D" ? szo("A 3D tábla nem indult el. Frissítsd az oldalt, vagy próbáld újabb böngészőben.") : szo("Nem sikerült betölteni a térképet. Frissítsd az oldalt."); console.error(e); }

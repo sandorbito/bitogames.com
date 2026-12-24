@@ -218,7 +218,11 @@ function trade(g, army) {
   }
 }
 /** Tax of one place in a day, in millions. */
-export const income = (g, t) => { const L = g.s.land[g.s.terr[t].o]; return (Math.sqrt(g.map.terr[t].gdp) / 60) * (L.tax / RULES.tax) * Pol.taxMult(L) * will(L) * (1 + RULES.dealTax * Math.min(5, g.dealN[g.s.terr[t].o])) * (1 + BUILD[5].tax * g.s.terr[t].b[5]) * calmed(g, t) * (g.closed?.has(t) ? 0.7 : 1) * (1 - 0.3 * L.short[0] - 0.3 * L.short[1]); };
+/** What a place brings in at the usual tax. */
+const usual = (g, t) => { const L = g.s.land[g.s.terr[t].o]; return (Math.sqrt(g.map.terr[t].gdp) / 60) * Pol.taxMult(L) * will(L) * (1 + RULES.dealTax * Math.min(5, g.dealN[g.s.terr[t].o])) * (1 + BUILD[5].tax * g.s.terr[t].b[5]) * calmed(g, t) * (g.closed?.has(t) ? 0.7 : 1) * (1 - 0.3 * L.short[0] - 0.3 * L.short[1]); };
+export const income = (g, t) => usual(g, t) * (g.s.land[g.s.terr[t].o].tax / RULES.tax);
+/** A country's strength in money for loans and peace terms: the tax slider, which moves freely, must not change it. */
+export const means = (g, c) => { let n = 0; for (const t of g.own[c]) n += usual(g, t); return n; };
 
 // ---------- people: tax and satisfaction
 /** How willing people are to pay and to serve: 1 while they are fairly content, 0.4 at the worst. */
@@ -264,6 +268,7 @@ export function dealWhy(g, c, b) {
 const seat = (g, c) => { const own = g.own[c]; return g.map.terr[own.find((t) => g.map.terr[t].cap) ?? own[0]].c; };
 /** Possible partners, the most useful first: big and near. */
 export function partners(g, c) {
+  if (!g.own[c].length) return [];
   const p = seat(g, c), size = (b) => { let n = 0; for (const t of g.own[b]) n += Math.sqrt(g.map.terr[t].gdp); return n; }, v = new Map();
   g.s.land.forEach((L, b) => { if (b === c || !L.alive) return; const q = seat(g, b); v.set(b, Math.sqrt(size(b)) / (400 + Math.hypot(p[0] - q[0], p[1] - q[1])) * (landNear(g, c, b) ? 1.5 : 1)); });
   return [...v.keys()].sort((a, b) => v.get(b) - v.get(a) || a - b);
@@ -282,10 +287,10 @@ export const dailyPay = (sum, rate, years) => totalBack(sum, rate, years) / (365
 /** What loans bring (+) or take (-) in a day. */
 export const loanFlow = (g, c) => { let n = 0; for (const l of g.s.loans) if (l.from < 0 || !atWar(g, l.from, l.to)) { if (l.to === c) n -= Math.min(l.pay, l.left); else if (l.from === c && !l.late) n += Math.min(l.pay, l.left); } return n; };
 /** The most a country may owe: 180 days of income. */
-export const loanRoom = (g, c) => Math.max(0, Math.floor(grossOf(g, c) * RULES.capDays - owed(g, c)));
+export const loanRoom = (g, c) => Math.max(0, Math.floor(means(g, c) * RULES.capDays - owed(g, c)));
 export function rating(g, c) {
   const s = g.s, L = s.land[c]; if (L.bad > s.day) return "D";
-  const x = (2 * owed(g, c)) / Math.max(0.01, grossOf(g, c) * RULES.capDays) + 0.35 * enemies(g, c).length + (s.loans.some((l) => l.to === c && l.late > 0) ? 1 : 0);
+  const x = (2 * owed(g, c)) / Math.max(0.01, means(g, c) * RULES.capDays) + 0.35 * enemies(g, c).length + (s.loans.some((l) => l.to === c && l.late > 0) ? 1 : 0);
   return x < 0.4 ? "A" : x < 1 ? "B" : x < 1.8 ? "C" : "D";
 }
 /** Who would lend this much, the cheapest first. */
@@ -424,8 +429,10 @@ export function route(g, c, from, to) {
   return null;
 }
 
+const WHOLE = ["t", "to", "on", "at", "army", "from", "foe"], NUMBER = ["n", "sum", "years", "days", "rate", "r"], BY_KIND = ["build", "raze", "found", "gov", "keep"];
 export function command(g, c, m) {
   const s = g.s, me = s.land[c];
+  if (WHOLE.some((q) => m[q] !== undefined && !Number.isInteger(m[q])) || NUMBER.some((q) => m[q] !== undefined && !Number.isFinite(m[q])) || (BY_KIND.includes(m.type) && !(Number.isInteger(m.k) && m.k >= 0))) return "unknown"; // orders may come from anywhere once the game is online
   if (s.over && c === s.player) return "over";
   if (!me?.alive) return "dead";
   if (m.type === "recruit") {
@@ -478,7 +485,7 @@ export function command(g, c, m) {
     if (me.money < cost.money) return "money";
     me.money -= cost.money;
     cost.goods.forEach((n, i) => { const own = Math.min(n, me.stock[i]); me.stock[i] -= own; s.market.stock[i] -= n - own; });
-    if (k === "fort") t.fort++; else t.b[k]++;
+    if (k === "fort") t.fort++; else { t.b[k]++; if (me.promise?.n !== undefined) me.promise.n++; }
     return null;
   }
   if (m.type === "raze") { // clears a slot, nothing is paid back
@@ -514,6 +521,7 @@ export function command(g, c, m) {
   const pol = Pol.politics(g, c, m); if (pol !== undefined) return pol;
   const ex = Ex.exchange(g, c, m); if (ex !== undefined) return ex;
   const fl = Fl.forces(g, c, m); if (fl !== undefined) return fl;
+  if (m.type === "refuse") { if (s.offer) (s.offerWait ||= {})[s.offer.from] = s.day + 30; s.offer = null; return null; }
   const b = m.on;
   if (!s.land[b]?.alive || b === c) return "target";
   if (m.type === "lend") {
@@ -555,7 +563,7 @@ export function command(g, c, m) {
   if (m.type === "peace") { // everyone keeps what they hold
     if (!atWar(g, c, b)) return "noWar";
     const k = m.terms || "status"; if (!Pol.TERMS.includes(k)) return "unknown";
-    if (b === s.player) { if (!s.offer) { s.offer = { from: c, till: s.day + 20, k }; say(g, "offer", { a: c, b, k }); } return null; }
+    if (b === s.player) { if ((s.offerWait?.[c] || 0) > s.day) return "refused"; if (!s.offer) { s.offer = { from: c, till: s.day + 20, k }; say(g, "offer", { a: c, b, k }); } return null; }
     if (!Pol.accepts(g, b, c, k)) return "refused";
     makePeace(g, c, b, k);
     return null;
@@ -566,15 +574,15 @@ export function command(g, c, m) {
     if (atWar(g, c, b)) makePeace(g, b, c, k);
     return null;
   }
-  if (m.type === "refuse") { s.offer = null; return null; }
   return "unknown";
 }
 
 /** Hands a place over without a fight. */
 function cede(g, t, to) {
   const s = g.s, tt = s.terr[t], old = tt.o; if (g.own[old].length < 2) return;
-  moveDebt(g, old, to); Fl.baseLost(g, t, old, to); tt.o = to; tt.by = -1; tt.occ = 0; tt.calm = 90; s.recruits = s.recruits.filter((r) => r.t !== t); index(g); say(g, "cede", { a: to, b: old, t });
+  moveDebt(g, old, to); Fl.baseLost(g, t, old, to); tt.o = to; tt.by = -1; tt.occ = 0; tt.calm = 90; s.recruits = s.recruits.filter((r) => r.t !== t); index(g); say(g, "cede", { a: to, b: old, t }); checkWin(g, to);
 }
+function checkWin(g, c) { const s = g.s; if (c === s.player && !s.over && !s.won && g.own[c].length >= s.terr.length * RULES.winShare) { s.won = true; say(g, "win", { a: c }); } }
 /** a set the terms (see politika.js), b accepted them. */
 function makePeace(g, a, b, k = "status") {
   const s = g.s; if (k !== "status") Pol.settleTerms(g, a, b, k, (t, to) => cede(g, t, to));
@@ -637,7 +645,7 @@ function capture(g, t, c) {
     say(g, "fall", { a: c, b: old });
     if (old === s.player) s.over = "lost";
   }
-  if (c === s.player && !s.over && !s.won && g.own[c].length >= s.terr.length * RULES.winShare) { s.won = true; say(g, "win", { a: c }); }
+  checkWin(g, c);
 }
 
 export function tick(g) {
@@ -673,7 +681,7 @@ export function tick(g) {
   // claims
   for (const k of s.claims) if (k.left > 0 && --k.left === 0 && k.a === s.player) say(g, "ready", { a: k.a, b: k.b });
   s.claims = s.claims.filter((k) => k.till > s.day);
-  if (s.offer && s.offer.till < s.day) s.offer = null;
+  if (s.offer && s.offer.till < s.day) command(g, s.player, { type: "refuse" });
   // movement: foreign ground must be taken before marching on
   for (const a of s.armies) {
     if (!a.path.length) continue;

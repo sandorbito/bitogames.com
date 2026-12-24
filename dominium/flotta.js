@@ -49,8 +49,10 @@ export function landing(g, a, from, to) {
 /** A place changed hands: planes fly away, the bases are damaged. */
 export function baseLost(g, t, old, to) {
   const s = g.s, x = s.terr[t]; x.port = Math.max(0, x.port - 1); x.air = Math.max(0, x.air - 1); s.orders = s.orders.filter((o) => o.t !== t);
-  for (const w of s.air.filter((q) => q.at === t && !g.ally[q.o].has(to) && q.o !== to)) { const best = g.own[w.o].filter((q) => q !== t && s.terr[q].air && s.terr[q].by < 0).sort((a, b) => dist(g, a, t) - dist(g, b, t))[0]; s.air = s.air.filter((q) => q !== w); if (best !== undefined) park(g, w.o, best, w.f, w.b); }
+  for (const w of s.air.filter((q) => q.at === t && !g.ally[q.o].has(to) && q.o !== to)) flyHome(g, w);
 }
+/** To the nearest airfield of one's own; without one the planes are lost. */
+function flyHome(g, w) { const s = g.s, best = g.own[w.o].filter((q) => q !== w.at && s.terr[q].air && s.terr[q].by < 0).sort((a, b) => dist(g, a, w.at) - dist(g, b, w.at))[0]; s.air = s.air.filter((q) => q !== w); if (best !== undefined) park(g, w.o, best, w.f, w.b); }
 function park(g, o, t, f, b) { const w = wingAt(g, o, t), max = Math.max(FL.perBase, g.s.terr[t].air * FL.perBase); if (w) { w.f += f; w.b += b; const over = (w.f + w.b) / max; if (over > 1) { w.f /= over; w.b /= over; } } else g.s.air.push({ o, at: t, f, b, on: -1 }); }
 export function gone(g, c) { const s = g.s; s.fleets = s.fleets.filter((f) => f.o !== c); s.air = s.air.filter((w) => w.o !== c); s.orders = s.orders.filter((o) => o.o !== c); }
 
@@ -58,10 +60,10 @@ export const canSail = (g, c, t) => coast(g, t) && (friendly(g, c, t) || atWar(g
 export function forces(g, c, m) { // commands; undefined: not one of these
   const s = g.s, L = s.land[c], x = s.terr[m.t], fleet = s.fleets.find((f) => f.id === m.id && f.o === c), w = wingAt(g, c, m.at);
   switch (m.type) {
-    case "base": { if (!BASES[m.k]) return "unknown"; if (x?.o !== c) return "notYours"; if (x.by >= 0) return "occupied"; if (m.k === "port" && !coast(g, m.t)) return "noCoast"; if (x[m.k] >= FL.maxBase) return "max"; const p = basePrice(g, m.t, m.k); if (L.money < p) return "money"; L.money -= p; x[m.k]++; return null; }
-    case "arm": { const k = ARMS[m.k]; if (!k) return "unknown"; if (x?.o !== c) return "notYours"; if (x.by >= 0) return "occupied"; if (!x[k.base]) return k.base === "port" ? "needPort" : "needAir"; if (roomFor(g, c, m.t, m.k) < 1) return "baseFull"; const p = armPrice(g, c, m.k); if (L.money < p) return "money"; L.money -= p; s.orders.push({ o: c, t: m.t, k: m.k, left: cheat(g, c, "fast") ? 1 : k.days }); return null; }
-    case "sail": { if (!fleet) return "noArmy"; if (fleet.to >= 0) return "sailing"; if (m.to === fleet.at) return null; if (!s.terr[m.to] || !coast(g, m.to)) return "noCoast"; if (!canSail(g, c, m.to)) return "noSail"; let f = fleet; if (m.n && m.n < f.n) { f.n -= m.n; f = addFleet(g, c, f.at, m.n); } f.to = m.to; f.p = 0; return null; }
-    case "raid": if (!w || w.b < 0.5) return "noBomber"; if (m.on < 0) { w.on = -1; return null; } if (!s.terr[m.on] || !atWar(g, c, owner(g, m.on))) return "noTarget"; if (!reach(g, w.at, m.on)) return "tooFar"; w.on = m.on; return null;
+    case "base": { if (!Object.hasOwn(BASES, m.k)) return "unknown"; if (x?.o !== c) return "notYours"; if (x.by >= 0) return "occupied"; if (m.k === "port" && !coast(g, m.t)) return "noCoast"; if (x[m.k] >= FL.maxBase) return "max"; const p = basePrice(g, m.t, m.k); if (L.money < p) return "money"; L.money -= p; x[m.k]++; return null; }
+    case "arm": { if (!Object.hasOwn(ARMS, m.k)) return "unknown"; const k = ARMS[m.k]; if (x?.o !== c) return "notYours"; if (x.by >= 0) return "occupied"; if (!x[k.base]) return k.base === "port" ? "needPort" : "needAir"; if (roomFor(g, c, m.t, m.k) < 1) return "baseFull"; const p = armPrice(g, c, m.k); if (L.money < p) return "money"; L.money -= p; s.orders.push({ o: c, t: m.t, k: m.k, left: cheat(g, c, "fast") ? 1 : k.days }); return null; }
+    case "sail": { if (!fleet) return "noArmy"; if (m.n !== undefined && !(m.n >= 0.5)) return "amount"; if (fleet.to >= 0) return "sailing"; if (m.to === fleet.at) return null; if (!s.terr[m.to] || !coast(g, m.to)) return "noCoast"; if (!canSail(g, c, m.to)) return "noSail"; let f = fleet; if (m.n && m.n < f.n) { f.n -= m.n; f = addFleet(g, c, f.at, m.n); } f.to = m.to; f.p = 0; return null; }
+    case "raid": if (!w || w.b < 0.5) return "noBomber"; if (m.on < 0) { w.on = -1; return null; } if (!s.terr[m.on] || !atWar(g, c, owner(g, m.on))) return "noTarget"; if (!friendly(g, c, w.at)) return "needAir"; if (!reach(g, w.at, m.on)) return "tooFar"; w.on = m.on; return null;
     case "rebase": { if (!w) return "noBomber"; const y = s.terr[m.to]; if (!y || !friendly(g, c, m.to) || !y.air || y.by >= 0) return "needAir"; if (m.to === w.at) return null; const there = wingAt(g, c, m.to); if (y.air * FL.perBase - (there ? there.f + there.b : 0) < w.f + w.b - 0.5) return "baseFull"; s.air = s.air.filter((q) => q !== w); park(g, c, m.to, w.f, w.b); return null; }
     case "scrap": if (m.id !== undefined) { if (!fleet) return "noArmy"; s.fleets = s.fleets.filter((f) => f !== fleet); return null; } if (!w) return "noArmy"; s.air = s.air.filter((q) => q !== w); return null;
   }
@@ -69,12 +71,13 @@ export function forces(g, c, m) { // commands; undefined: not one of these
 
 export function fleetDay(g, rnd) {
   const s = g.s, me = s.player;
-  for (const o of s.orders) if (--o.left <= 0) { if (o.k === "ship") { const f = s.fleets.find((q) => q.o === o.o && q.at === o.t && q.to < 0); if (f) f.n++; else addFleet(g, o.o, o.t, 1); } else park(g, o.o, o.t, o.k === "fighter" ? 1 : 0, o.k === "bomber" ? 1 : 0); if (o.o === me) say(g, "armed", { a: me, t: o.t, k: o.k }); }
+  for (const o of s.orders) if (o.left <= 1 && !s.terr[o.t][ARMS[o.k].base]) o.left = 1; /* bombed flat: it waits for the base */ else if (--o.left <= 0) { if (o.k === "ship") { const f = s.fleets.find((q) => q.o === o.o && q.at === o.t && q.to < 0); if (f) f.n++; else addFleet(g, o.o, o.t, 1); } else park(g, o.o, o.t, o.k === "fighter" ? 1 : 0, o.k === "bomber" ? 1 : 0); if (o.o === me) say(g, "armed", { a: me, t: o.t, k: o.k }); }
   s.orders = s.orders.filter((o) => o.left > 0);
   s.land.forEach((L, c) => { if (!L.alive || !g.armsUp[c]) return; if (L.money >= g.armsUp[c]) L.money -= g.armsUp[c]; else { L.money = 0; for (const f of s.fleets) if (f.o === c) f.n *= 0.98; for (const w of s.air) if (w.o === c) { w.f *= 0.98; w.b *= 0.98; } } });
   // sailing
   for (const f of s.fleets) if (f.to >= 0) { f.p += cheat(g, f.o, "fast") ? 4 : 1; if (f.p >= sailDays(g, f.at, f.to)) { f.at = f.to; f.to = -1; f.p = 0; const c = owner(g, f.at); if (atWar(g, f.o, c) && (c === me || f.o === me)) say(g, "blockade", { a: f.o, b: c, t: f.at }); } }
     else if (!friendly(g, f.o, f.at) && !atWar(g, f.o, owner(g, f.at))) { const home = g.own[f.o].filter((t) => coast(g, t)).sort((a, b) => dist(g, a, f.at) - dist(g, b, f.at))[0]; if (home !== undefined) { f.to = home; f.p = 0; } }
+  for (const w of s.air.filter((q) => !friendly(g, q.o, q.at))) flyHome(g, w); // the friendship is over, the host sends them away
   // fights at sea, guns of the forts, guns against the shore
   const at = new Map(); for (const f of s.fleets) { f.hit = 0; if (f.to < 0) { if (!at.has(f.at)) at.set(f.at, []); at.get(f.at).push(f); } }
   const land = new Map(); if (s.fleets.length || s.air.length) for (const a of s.armies) { if (!land.has(a.at)) land.set(a.at, []); land.get(a.at).push(a); }

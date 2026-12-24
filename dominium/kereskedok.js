@@ -11,12 +11,13 @@ export function createTrade({ grid, at, spots, noise }) {
   for (let k = 0; k < W * H; k++) if (part[k] === ocean && wet[k] > 0.25 && wet[k] < 1) { const i = (k % W) * F, j = Math.floor(k / W) * F, seen = new Set(); for (let y = 0; y < F; y++) for (let x = 0; x < F; x++) { const t = id[(j + y) * GW + i + x]; if (t >= 0) seen.add(t); } for (const t of seen) { const d = Math.hypot(X(k) - spots[t].x, Z(k) - spots[t].z), o = ports.get(t); if (!o || d < o.d) ports.set(t, { k, d }); } }
 
   const cost = new Float32Array(W * H), from = new Int32Array(W * H); // A*, reused between searches
-  function search(a, b) {
-    cost.fill(Infinity); const heap = [], bx = b % W, by = Math.floor(b / W), far = (k) => Math.hypot((k % W) - bx, Math.floor(k / W) - by);
+  function* search(a, b) { // stops now and then, so a long search is spread over many pictures
+    cost.fill(Infinity); const heap = [], bx = b % W, by = Math.floor(b / W), far = (k) => 1.8 * Math.hypot((k % W) - bx, Math.floor(k / W) - by); // more than the true distance: a little longer way, found much sooner
     const push = (f, k) => { let i = heap.push([f, k]) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= f) break; heap[i] = heap[p]; heap[p] = [f, k]; i = p; } };
     const pop = () => { const top = heap[0], l = heap.pop(); if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= l[0]) break; heap[i] = heap[c]; i = c; } heap[i] = l; } return top; };
     cost[a] = 0; push(far(a), a);
-    while (heap.length) {
+    let steps = 0; while (heap.length) {
+      if (++steps % 400 === 0) yield;
       const [f, k] = pop(); if (k === b) break; if (f > cost[k] + far(k) + 1e-3) continue; const x = k % W;
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const m = k + dy * W + dx; if ((!dx && !dy) || x + dx < 0 || x + dx >= W || m < 0 || m >= W * H || !(wet[m] > 0)) continue; const c = cost[k] + (dx && dy ? 1.414 : 1) * (1 + 7 * (1 - wet[m])); if (c < cost[m]) { cost[m] = c; from[m] = k; push(c + far(m), m); } }
     }
@@ -24,10 +25,18 @@ export function createTrade({ grid, at, spots, noise }) {
   }
   /** Rounds the corners and adds the running length to every point. */
   function smooth(p, rounds) { for (let r = 0; r < rounds; r++) { const q = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const [a, b] = [p[i], p[i + 1]]; q.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } q.push(p.at(-1)); p = q; } let l = 0; return p.map((v, i) => { if (i) l += Math.hypot(v[0] - p[i - 1][0], v[1] - p[i - 1][1]); return [v[0], v[1], l]; }); }
+  let job = null; // the sea route being looked for: one at a time, a few milliseconds in each picture
+  function work() { if (!job) return; const end = performance.now() + 4; let q; do q = job.run.next(); while (!q.done && performance.now() < end); if (q.done) { known.set(job.key, q.value ? smooth(q.value, 2) : null); job = null; } }
   const front = (t) => [spots[t].x + 0.3 * spots[t].s, spots[t].z + 3.05 * spots[t].s];
 
   const known = new Map(); let list = [], clock = 0;
-  const wayOf = (d) => { const key = d.road ? "r" + d.road.join() : `s${d.ta}:${d.tb}`; if (known.has(key)) return known.get(key); let w = null; if (d.road) { if (d.road.length > 1) w = smooth(d.road.map(front), 2); } else { const a = ports.get(d.ta), b = ports.get(d.tb), p = a && b && a.k !== b.k ? search(a.k, b.k) : null; if (p) w = smooth(p, 2); } known.set(key, w); return w; };
+  /** The way, null when there is none, undefined while it is still being looked for. */
+  const wayOf = (d) => {
+    const key = d.road ? "r" + d.road.join() : `s${d.ta}:${d.tb}`; if (known.has(key)) return known.get(key);
+    if (d.road) { const w = d.road.length > 1 ? smooth(d.road.map(front), 2) : null; known.set(key, w); return w; }
+    const a = ports.get(d.ta), b = ports.get(d.tb); if (!a || !b || a.k === b.k) { known.set(key, null); return null; }
+    job ||= { key, run: search(a.k, b.k) }; return undefined;
+  };
   const docks = new Map();
   return {
     ports,
@@ -47,9 +56,9 @@ export function createTrade({ grid, at, spots, noise }) {
     /** list of { a, b, ta, tb, road, colA, colB, own }: ta, tb are harbour places; road is a chain of territories when there is a way on land */
     set(l) { list = l; },
     draw(dt, run, d, vis, put, sea, time) {
-      if (run) clock += dt; if (d > 210) return; let search1 = 1; // at most one new sea route in a picture
+      if (run) clock += dt; work(); if (d > 210) return;
       for (const x of list) {
-        if (x.way === undefined) { if (x.road || known.has(`s${x.ta}:${x.tb}`)) x.way = wayOf(x); else if (search1-- > 0) x.way = wayOf(x); else continue; } const w = x.way; if (!w || (x.road && d > 78)) continue;
+        if (x.way === undefined) x.way = wayOf(x); const w = x.way; if (!w || (x.road && d > 78)) continue;
         const len = w.at(-1)[2], pace = x.road ? 0.75 : 1.5, lap = 2 * len + 6;
         for (let side = 0; side < 2; side++) {
           let u = (clock * pace + noise(x.a * 400 + x.b, 7) * lap + (side * lap) / 2) % lap, back = false; if (u > len + 3) { back = true; u = lap - u; } u = Math.min(len, Math.max(0, u));

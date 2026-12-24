@@ -1,7 +1,7 @@
 // Politics at home and between countries: governments, laws, elections, relations, pacts, embargoes, gifts, peace terms.
 // Same promises as motor.js: no drawing, no Math.random, everything lives in the saved state.
 import { szo } from "./nyelv.js";
-import { RULES, GOODS, atWar, enemies, claim, truceLeft, neighbours, deal, balance, power, wantsPeace, income, will, links, cheat } from "./motor.js";
+import { RULES, GOODS, atWar, enemies, claim, truceLeft, neighbours, deal, balance, power, wantsPeace, income, means, will, links, cheat } from "./motor.js";
 
 export const POL = { govCost: 60, govDays: 365, lawCost: 25, maxLaws: 3, voteDays: 730, napCost: 20, napDays: 730, allyCost: 40, maxAllies: 3, embargoCost: 10, callCost: 20, aidDays: 60 };
 /** happy: points of satisfaction; the others multiply (tax, men, price of a soldier, building, cost of a claim); dip: extra points a day. */
@@ -76,7 +76,8 @@ export function warBegan(g, c, b, rnd) {
   const s = g.s; addRel(g, c, b, -60); s.land[c].started++; if (s.land[c].promise?.k === "peace") broken(g, c);
   for (const x of [...g.ally[b]]) {
     addRel(g, x, c, -30); if (x === c || atWar(g, x, c)) continue;
-    if (x === s.player) { s.call = { from: b, foe: c, till: s.day + 15 }; say(g, "call", { a: b, b: c }); }
+    if (x === s.player && (truceLeft(g, x, c) || allied(g, x, c))) say(g, "allyHit", { a: c, b });
+    else if (x === s.player) { s.call = { from: b, foe: c, till: s.day + 15 }; say(g, "call", { a: b, b: c }); }
     else if (!allied(g, x, c) && !truceLeft(g, x, c) && !cheat(g, c, "calm") && rnd < 0.9) join(g, x, c, b);
   }
 }
@@ -92,7 +93,9 @@ export function pressure(g, c, b) {
   return 25 * clamp(Math.log2(Math.max(1, power(g, c)) / Math.max(1, power(g, b))), -2, 2) + (60 * d) / Math.max(3, d > 0 ? g.own[b].length + d : g.own[c].length - d) + Math.min(20, (g.s.day - w.day) / 15);
 }
 const grossOf = (g, c) => g.own[c].reduce((n, t) => n + income(g, t), 0);
-export const tribute = (g, b) => Math.round(Math.min(g.s.land[b].money * 0.6, grossOf(g, b) * 60));
+export const tribute = (g, b) => Math.round(Math.min(g.s.land[b].money * 0.6, means(g, b) * 60));
+/** What c pays for peace. Goes by its income too, so an emptied purse does not make peace cheap. */
+export const payFor = (g, c) => Math.round(clamp(g.s.land[c].money * 0.6, means(g, c) * 20, means(g, c) * 60));
 /** The place b would hand over to c: next to c's land, never the capital. */
 export function landFor(g, c, b) { let best = -1, v = -1; if (g.own[b].length < 2) return -1; for (const t of g.own[b]) { if (g.map.terr[t].cap || !links(g, t).some((n) => g.s.terr[n].o === c)) continue; const q = g.map.terr[t].gdp * (g.s.terr[t].by === c ? 3 : 1); if (q > v) { v = q; best = t; } } return best; }
 export const taken = (g, c, b) => (g.s.wars[key(c, b)]?.got || []).filter((x) => x.from === b && g.s.terr[x.t].o === c).map((x) => x.t);
@@ -102,12 +105,12 @@ export function accepts(g, b, c, k) {
   const p = pressure(g, c, b), w = g.s.wars[key(b, c)]; if (!w) return false;
   if (k === "status") return wantsPeace(g, b, c); const long = g.s.day - w.day >= 20; // nobody pays on the first day of a war
   if (k === "tribute") return long && p >= 35 && tribute(g, b) >= 1; if (k === "land") return long && w.taken[c] > 0 && p >= 55 && landFor(g, c, b) >= 0;
-  if (k === "pay") return tribute(g, c) >= 1 && (wantsPeace(g, b, c) || (p > -45 && g.s.day - w.day >= 10)); if (k === "back") return taken(g, c, b).length > 0 && p > -40; return false;
+  if (k === "pay") return payFor(g, c) >= 1 && g.s.land[c].money >= payFor(g, c) && (wantsPeace(g, b, c) || (p > -45 && g.s.day - w.day >= 10)); if (k === "back") return taken(g, c, b).length > 0 && p > -40; return false;
 }
 /** Carries the terms out; winner is the one who set them. */
 export function settleTerms(g, c, b, k, cede) {
-  const s = g.s, give = (from, to) => { const n = Math.min(tribute(g, from), s.land[from].money); s.land[from].money -= n; s.land[to].money += n; };
-  if (k === "tribute") give(b, c); else if (k === "pay") give(c, b); else if (k === "land") { const t = landFor(g, c, b); if (t >= 0) cede(t, c); } else if (k === "back") for (const t of taken(g, c, b)) if (g.own[c].length > 1) cede(t, b);
+  const s = g.s, give = (from, to, sum) => { const n = Math.min(sum, Math.max(0, s.land[from].money)); s.land[from].money -= n; s.land[to].money += n; };
+  if (k === "tribute") give(b, c, tribute(g, b)); else if (k === "pay") give(c, b, payFor(g, c)); else if (k === "land") { const t = landFor(g, c, b); if (t >= 0) cede(t, c); } else if (k === "back") for (const t of taken(g, c, b)) if (g.own[c].length > 1) cede(t, b);
 }
 /** Allies who only came to help go home when their friend makes peace. */
 export const helpers = (g, a, b) => Object.entries(g.s.wars).filter(([k, w]) => w.ally !== undefined && ((w.ally === a && k.split("-").map(Number).includes(b)) || (w.ally === b && k.split("-").map(Number).includes(a)))).map(([k]) => k.split("-").map(Number));
@@ -118,28 +121,32 @@ export function politics(g, c, m) { // undefined: not one of these
   switch (m.type) {
     case "gov": if (!GOV[m.k] || m.k === L.gov) return "unknown"; if (s.day - L.govDay < POL.govDays) return "early"; if (L.dip < POL.govCost) return "govDip"; L.dip -= POL.govCost; L.gov = m.k; L.govDay = s.day; L.cheer -= 15; L.promise = null; L.choose = false; if (!m.k) L.vote = s.day + POL.voteDays; return null;
     case "law": { if (!LAWS.some((x) => x.id === m.id)) return "unknown"; if (has(L, m.id)) { L.laws = L.laws.filter((x) => x !== m.id); return null; } if (L.laws.length >= POL.maxLaws) return "lawsFull"; if (L.dip < POL.lawCost) return "lawDip"; L.dip -= POL.lawCost; L.laws.push(m.id); return null; }
-    case "promise": if (!L.choose || !PROMISES.some((x) => x.id === m.id)) return "unknown"; L.choose = false; L.promise = { k: m.id, base: levelsOf(g, c) }; return null;
+    case "promise": if (!L.choose || !PROMISES.some((x) => x.id === m.id)) return "unknown"; L.choose = false; L.promise = { k: m.id, n: 0 }; return null;
     case "pact": {
       const own = s.proposal?.from === b && s.proposal.k === m.k && c === s.player; if (!ok || !["ally", "nap"].includes(m.k)) return "target";
       const why = pactWhy(g, c, b, m.k); if (why && !(own && ["relLow", "pactDip"].includes(why))) return why; if (own) s.proposal = null; else L.dip -= m.k === "ally" ? POL.allyCost : POL.napCost; sign(g, c, b, m.k); return null;
     }
     case "unpact": { const p = pact(g, c, b); if (!p) return "unknown"; unsign(g, c, b, p.k === "ally" ? 30 : 15); L.bad = Math.max(L.bad, s.day + 90); s.truces[key(c, b)] = Math.max(s.truces[key(c, b)] || 0, s.day + 30); return null; }
     case "embargo": if (!ok) return "target"; if (embargo(g, c, b)) { s.embargo = s.embargo.filter((e) => !(e.a === c && e.b === b)); indexPolitics(g); return null; } if (allied(g, c, b)) return "hasPact"; if (L.dip < POL.embargoCost) return "embDip"; L.dip -= POL.embargoCost; s.embargo.push({ a: c, b }); s.deals = s.deals.filter((d) => !(d.a === c && d.b === b) && !(d.a === b && d.b === c)); g.recount(); addRel(g, c, b, -15); indexPolitics(g); if (b === s.player) say(g, "embargo", { a: c, b }); return null;
-    case "gift": { if (!ok) return "target"; if (atWar(g, c, b)) return "atWar"; if (!(m.sum >= 1)) return "amount"; if (L.money < m.sum) return "money"; addRel(g, c, b, giftWorth(g, c, b, m.sum)); L.money -= m.sum; s.land[b].money += m.sum; return null; }
+    case "gift": { if (!ok) return "target"; if (atWar(g, c, b)) return "atWar"; if (!(m.sum >= 1)) return "amount"; if (L.money < m.sum) return "money"; addRel(g, c, b, giftWorth(g, c, b, m.sum)); (s.gifts ||= {})[`${c}>${b}`] = { sum: given(g, c, b) + m.sum, day: s.day }; L.money -= m.sum; s.land[b].money += m.sum; return null; }
     case "aid": { if (!ok) return "target"; const x = aidFor(g, c, b); if (typeof x === "string") return x; L.stock[x.k] -= x.n; s.land[b].stock[x.k] += x.n; s.aid[key(c, b)] = s.day; addRel(g, c, b, x.worth); L.cheer = Math.min(20, L.cheer + 2); return null; }
     case "call": { // asks a friend to join a war of one's own
       if (!ok || !allied(g, c, b)) return "target"; const f = m.foe; if (!atWar(g, c, f) || atWar(g, b, f)) return "unknown"; if (L.dip < POL.callCost) return "callDip"; if (allied(g, b, f) || pact(g, b, f) || truceLeft(g, b, f) || relation(g, c, b) < 50 || power(g, b) + power(g, c) < power(g, f)) return "noHelp"; L.dip -= POL.callCost; join(g, b, f, c); return null;
     }
     case "answer": { // to an ally who was attacked
-      const q = s.call; if (!q) return "unknown"; s.call = null; if (!m.yes) { unsign(g, c, q.from, 40); return null; } if (atWar(g, c, q.foe) || !s.land[q.foe].alive || !atWar(g, q.from, q.foe)) return null; join(g, c, q.foe, q.from); return null;
+      const q = s.call; if (!q) return "unknown"; s.call = null; if (!m.yes) { unsign(g, c, q.from, 40); return null; } if (atWar(g, c, q.foe) || !s.land[q.foe].alive || !atWar(g, q.from, q.foe)) return null; if (truceLeft(g, c, q.foe)) return "truce"; join(g, c, q.foe, q.from); return null;
     }
+    case "noPromise": L.choose = false; return null;
     case "noProposal": s.proposal = null; return null;
   }
 }
 const levelsOf = (g, c) => g.own[c].reduce((n, t) => n + g.s.terr[t].b.reduce((a, b) => a + b, 0), 0);
-export const promiseLeft = (g, c) => Math.max(0, 6 - (levelsOf(g, c) - (g.s.land[c].promise?.base ?? 0)));
+/** n: levels built since the promise; older saves know only how many levels there were (base). */
+export const promiseLeft = (g, c) => { const p = g.s.land[c].promise; return Math.max(0, 6 - (p?.n ?? levelsOf(g, c) - (p?.base ?? 0))); };
 /** Points a present is worth: a small country is glad of less, and old friends are no longer surprised. */
-export const giftWorth = (g, c, b, sum) => 18 * Math.min(1.4, (sum / Math.max(0.1, grossOf(g, b) * 30)) ** 0.8) * (1 - Math.max(0, g.s.rel[key(c, b)] || 0) / 100);
+export const given = (g, c, b) => { const x = g.s.gifts?.[`${c}>${b}`]; return x ? x.sum * 0.97 ** (g.s.day - x.day) : 0; }; // presents still remembered: many small ones are worth as much as a big one
+const giftSum = (g, b, sum) => Math.min(1.4, (sum / Math.max(0.1, grossOf(g, b) * 30)) ** 0.8);
+export const giftWorth = (g, c, b, sum) => 18 * (giftSum(g, b, given(g, c, b) + sum) - giftSum(g, b, given(g, c, b))) * (1 - Math.max(0, g.s.rel[key(c, b)] || 0) / 100);
 /** Goods c could send to b in need, or why not. */
 export function aidFor(g, c, b) {
   const s = g.s, B = s.land[b]; if (atWar(g, c, b)) return "atWar"; const k = B.short[0] > 0.01 ? 0 : B.short[1] > 0.01 ? 1 : enemies(g, b).length ? 0 : -1; if (k < 0) return "noNeed";

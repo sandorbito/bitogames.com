@@ -65,9 +65,10 @@ export function firmsDay(g) {
   for (let k = 0; k < 6; k++) s.trend[k] = clamp(s.trend[k] * 0.995 + (roll(s) - 0.5) * 0.012, -0.35, 0.35);
   if (!s.crash && roll(s) < 1 / 1100) { s.crash = roll(s) < 0.55 ? -1 : 1; report(g, null, s.crash < 0 ? "Tőzsdei pánik! Minden árfolyam zuhan." : "Mindenki részvényt vesz, szárnyal a tőzsde!", s.crash * 0.25); say(g, "crash", { up: s.crash > 0 }); for (const f of s.firms) f.price *= s.crash < 0 ? 0.76 : 1.2; for (let k = 0; k < 6; k++) s.trend[k] += s.crash * 0.15; } else if (s.crash && roll(s) < 1 / 200) s.crash = 0;
   for (const f of s.firms) {
-    const host = hostOf(g, f), d = dayOf(g, f); if (f.k < 5) { m.stock[f.k] += d.units; out.made[f.k] += d.units; const u = BUILD[f.k].use; if (u) for (const i of [1, 2]) { out.need[i] += d.units * u[i]; m.stock[i] = Math.max(0, m.stock[i] - d.units * u[i]); } }
+    const host = hostOf(g, f), d = dayOf(g, f), raw = f.k < 5 && BUILD[f.k].use; if (raw && d.units > 0) { const part = Math.min(1, ...[1, 2].map((i) => (raw[i] ? m.stock[i] / (d.units * raw[i]) : 1))); for (const q in d) d[q] *= part; } // no metal or energy on the world market: the machines stand
+    if (f.k < 5) { m.stock[f.k] += d.units; out.made[f.k] += d.units; const u = BUILD[f.k].use; if (u) for (const i of [1, 2]) { out.need[i] += d.units * u[i]; m.stock[i] = Math.max(0, m.stock[i] - d.units * u[i]); } }
     s.land[host].money += d.tax; s.land[host].firm += d.tax; f.avg += (d.profit - f.avg) * 0.03; f.div = 0;
-    if (d.profit > 0) { f.div = d.profit * f.pay; f.cash += d.profit - f.div; for (const c in f.own) if (!frozen(g, f, +c)) { const n = (f.div * f.own[c]) / 100; s.land[c].money += n; s.land[c].firm += n; } } else f.cash += d.profit;
+    if (d.profit > 0) { f.div = d.profit * f.pay; f.cash += d.profit - f.div; for (const c in f.own) { const n = (f.div * f.own[c]) / 100; if (frozen(g, f, +c)) { f.cash += n; continue; } s.land[c].money += n; s.land[c].firm += n; } /* in war the enemy's share stays in the company */ } else f.cash += d.profit;
     if (f.cash >= growCost(g, f) && f.level < EX.maxLevel && f.avg > 0) grow(g, f, 0);
     f.mood += (s.trend[f.k] - f.mood) * 0.05; f.price = Math.max(1, f.price * Math.exp((roll(s) + roll(s) + roll(s) - 1.5) * 0.026) + (fair(g, f) - f.price) * 0.02);
     if (roll(s) < 1 / 500) { const [t, x] = NEWS[Math.floor(roll(s) * NEWS.length)]; f.price *= 1 + x; f.mood += x / 2; report(g, f, t, x); if (held(f, s.player) > 0) say(g, "firm", { id: f.id, name: f.name, text: t, up: x > 0 }); }
@@ -87,11 +88,11 @@ export function foundWhy(g, c, t, k) {
   if (inTown(g, t).length >= EX.perTown) return "firmTown"; if (s.firms.length >= EX.maxFirms || s.firms.filter((f) => f.by === c && held(f, c) > 0).length >= EX.maxOwn) return "firmMany"; if (s.land[c].money < foundCost(g, t, k)) return "money"; return null;
 }
 export function exchange(g, c, m) { // undefined: not one of these
-  const s = g.s, L = s.land[c], f = s.firms.find((x) => x.id === m.id);
+  const s = g.s, L = s.land[c], f = s.firms.find((x) => x.id === m.id), n = r1(m.n), whole = n >= 0.1 && Math.abs(n - m.n) < 1e-6; // shares go by tenths
   switch (m.type) {
-    case "found": { const why = foundWhy(g, c, m.t, m.k); if (why) return why; const name = String(m.name || ``).replace(/[<>&"]/g, ``).replace(/\s+/g, " ").trim().slice(0, 26) || freeName(g, m.k); if (s.firms.some((x) => x.name.toLowerCase() === name.toLowerCase())) return "firmName"; L.money -= foundCost(g, m.t, m.k); const n = create(g, c, m.t, m.k, name); report(g, n, "megnyílt", 0.01); return null; }
-    case "buy": { if (!f) return "unknown"; if (!(m.n > 0)) return "amount"; if (frozen(g, f, c)) return "frozen"; if (m.n > floating(f) + 1e-9) return "noShares"; const p = buyPrice(f, m.n); if (L.money < p) return "money"; L.money -= p; f.price *= Math.exp(EX.push * m.n); f.own[c] = r1(held(f, c) + m.n); return null; }
-    case "sell": { if (!f) return "unknown"; if (!(m.n > 0) || m.n > held(f, c) + 1e-9) return "amount"; if (frozen(g, f, c)) return "frozen"; L.money += sellPrice(f, m.n); f.price *= Math.exp(-EX.push * m.n); f.own[c] = r1(held(f, c) - m.n); if (f.own[c] < 0.05) delete f.own[c]; return null; }
+    case "found": { const why = foundWhy(g, c, m.t, m.k); if (why) return why; const name = String(m.name || ``).replace(/[<>&"]/g, ``).replace(/\s+/g, " ").trim().slice(0, 26) || freeName(g, m.k); if (s.firms.some((x) => x.name.toLowerCase() === name.toLowerCase())) return "firmName"; L.money -= foundCost(g, m.t, m.k); const made = create(g, c, m.t, m.k, name); report(g, made, "megnyílt", 0.01); return null; }
+    case "buy": { if (!f) return "unknown"; if (!whole) return "amount"; if (frozen(g, f, c)) return "frozen"; if (n > floating(f) + 1e-9) return "noShares"; const p = buyPrice(f, n); if (L.money < p) return "money"; L.money -= p; f.price *= Math.exp(EX.push * n); f.own[c] = r1(held(f, c) + n); return null; }
+    case "sell": { if (!f) return "unknown"; if (!whole || n > held(f, c) + 1e-9) return "amount"; if (frozen(g, f, c)) return "frozen"; L.money += sellPrice(f, n); f.price *= Math.exp(-EX.push * n); f.own[c] = r1(held(f, c) - n); if (f.own[c] < 0.05) delete f.own[c]; return null; }
     case "grow": { if (!f || boss(f) !== c) return "notBoss"; if (frozen(g, f, c)) return "frozen"; if (f.level >= EX.maxLevel) return "max"; const p = growPay(g, f); if (L.money < p) return "money"; L.money -= p; grow(g, f, p); return null; }
     case "payout": if (!f || boss(f) !== c) return "notBoss"; if (![0.2, 0.6, 0.9].includes(m.r)) return "amount"; f.pay = m.r; return null;
   }
