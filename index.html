@@ -1046,6 +1046,48 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
 .mh-banner-text strong{font:500 clamp(26px,4vw,47px)/.95 Georgia,serif}
 .mh-banner-text span{font-size:clamp(10px,1vw,13px)}
 .universe-card--muhely .universe-cta{color:#e3a46a}
+/* 2026-12-30 – forthcoming games: informational cards, never playable links. */
+#view-landing .dm-card.teaser-card{cursor:default}
+#view-landing .dm-card.teaser-card:hover{box-shadow:0 12px 24px #0811124d}
+#view-landing .dm-card.teaser-card:hover img{transform:none}
+#view-landing .dm-card.burrito-card{background:#0d0f13;border-color:#edc68088}
+#view-landing .burrito-card .dm-txt small,#view-landing .burrito-card h3{color:#edc680}
+#view-landing .burrito-card .dm-txt p{color:#e8e4de}
+#view-landing .dm-card.fedot-card{background:#1b3024;border-color:#8fb39688}
+#view-landing .fedot-card .dm-txt small{color:#b4d7b6}
+#view-landing .fedot-card .dm-txt h3{color:#f5eade}
+#view-landing .fedot-card .dm-txt p{color:#e1e9e1}
+#view-landing .teaser-soon{display:inline-flex;align-items:center;gap:.45em;padding:.6em 1em;border:1px solid currentColor;border-radius:6px;color:#edc680;font:700 14px/1.35 'IBM Plex Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#0d0f13a0}
+#view-landing .teaser-soon:before{content:'';width:.55em;height:.55em;border-radius:50%;background:currentColor;flex:none}
+#view-landing .fedot-card .teaser-soon{color:#b4d7b6;background:#14211a99}
+#view-landing .burrito-payoff{display:block;white-space:nowrap}#view-landing .burrito-amount{display:inline-block;white-space:nowrap}
+@media(min-width:701px){
+ #view-landing .dm-card.burrito-card img{aspect-ratio:2;object-position:50% 40%}
+ #view-landing .dm-card.fedot-card img{aspect-ratio:2;object-position:50% 25%}
+ #view-landing .burrito-card .dm-txt{width:31%;z-index:1}
+ #view-landing .burrito-card .dm-txt p{max-width:17em;font-size:clamp(16px,1.55vw,18px)}
+ #view-landing .burrito-card:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0d0f13a8,#0d0f1333 33%,transparent 51%);pointer-events:none}
+ #view-landing .fedot-card .dm-txt{width:32%}
+}
+@media(max-width:700px){
+ #view-landing .dm-card.burrito-card img{aspect-ratio:1.12;object-position:92% 50%}
+ #view-landing .dm-card.fedot-card img{aspect-ratio:1.12;object-position:100% 50%}
+ #view-landing .burrito-card .dm-txt p{max-width:none}
+}
+#view-landing .universe-card--zoldliget{width:100%;border-color:#8fb396;background:#20261f;cursor:default}
+#view-landing .universe-card--zoldliget:hover{transform:none;box-shadow:none}
+#view-landing .universe-card--zoldliget .teaser-soon{color:#a7cbb0;background:#14211a99}
+.zl-banner{display:block;width:100%;aspect-ratio:2.08;position:relative;clip-path:url(#zl-shape);background:#14211a;overflow:hidden;font-family:Georgia,serif;text-align:left;color:#f4f1e8}
+#view-landing .zl-banner img{width:100%;height:100%;object-fit:cover;object-position:50% 70%;filter:none}
+.zl-banner:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#14211ae8 1%,#14211a85 34%,transparent 58%);pointer-events:none}
+.zl-banner-text{position:absolute;left:8%;top:50%;transform:translateY(-46%);z-index:2;display:grid;gap:3px;max-width:38%}
+.zl-banner-text small{color:#b9d1bb;font:700 clamp(7px,.8vw,10px) var(--font-mono);letter-spacing:.13em}
+.zl-banner-text strong{font:500 clamp(26px,4vw,47px)/.95 Georgia,serif}
+.zl-banner-text span{font-size:clamp(10px,1vw,13px);line-height:1.20}
+@media(min-width:860px){#view-landing .universe-card--zoldliget{grid-column:1/-1}}
+@media(max-width:700px){#view-landing .zl-banner img{object-position:80% 70%}.zl-banner-text{max-width:39%}#view-landing .universe-card--zoldliget{padding:1rem}}
+@media(max-width:370px){#view-landing .universe-card--zoldliget{padding:.75rem}.zl-banner-text{left:7%;max-width:35%}.zl-banner-text strong{font-size:20px}}
+
 </style>
   <link rel="stylesheet" href="dominium/betuk.css" />
 </head>
@@ -1194,6 +1236,26 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
           </div>
         </a>
 
+
+        <article class="dm-card dm-card--home teaser-card fedot-card" aria-labelledby="fedot-teaser-title">
+          <img src="assets/classics/fedot-ra-coming-soon.webp" alt="" width="1672" height="941" loading="lazy" decoding="async" />
+          <div class="dm-txt">
+            <small data-i18n="teaser.fedot.world">ZÖLDLIGET UNIVERZUM</small>
+            <h3 id="fedot-teaser-title">Fedőt rá!</h3>
+            <p data-i18n="teaser.fedot.text">Főzz, nevess, építs éttermet.</p>
+            <span class="teaser-soon" data-i18n="dl.soon">Hamarosan</span>
+          </div>
+        </article>
+        <article class="dm-card dm-card--home teaser-card burrito-card" aria-labelledby="burrito-teaser-title">
+          <img src="assets/classics/mr-burrito-coming-soon.webp" alt="" width="1672" height="941" loading="lazy" decoding="async" />
+          <div class="dm-txt">
+            <small data-i18n="nova.dm.world">NOVA UNIVERZUM</small>
+            <h3 id="burrito-teaser-title">MR. BURRITO</h3>
+            <p data-i18n-html="teaser.burrito.text">Egy üres iroda. <span class="burrito-amount">Egymillió euró.</span> <span class="burrito-payoff">Te vagy a főnök.</span></p>
+            <span class="teaser-soon" data-i18n="dl.soon">Hamarosan</span>
+          </div>
+        </article>
+
 <section class="about" id="about">
         <h2 class="section-title" data-i18n="about.title">A BITO Gamesről</h2>
         <div class="about-content">
@@ -1230,6 +1292,12 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
             <span class="universe-cta" data-i18n="mh.status">Műhely felfedezése →</span>
             <span class="universe-tagline" data-i18n="mh.tag">Gépek, alkatrészek, kézzel fogható tudás</span>
           </button>
+          <article class="universe-card universe-card--zoldliget" aria-labelledby="zoldliget-teaser-title">
+            <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="zl-shape" clipPathUnits="objectBoundingBox"><path d="M.03 0H.833C.875 0 .889 .146 .931 .146H.974Q1 .146 1 .214V.929Q1 1 .974 1H.028Q0 1 0 .929V.071Q0 0 .03 0Z"/></clipPath></defs></svg>
+            <span class="zl-banner"><img src="assets/classics/zoldliget-coming-soon.webp" alt="" width="1672" height="941" loading="lazy" decoding="async"><span class="zl-banner-text"><small>BITO GAMES</small><strong id="zoldliget-teaser-title">Zöldliget</strong><span data-i18n="teaser.zl.subtitle">Főzz, építs, élj zölden.</span></span><svg class="sz-outline" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M.03 0H.833C.875 0 .889 .146 .931 .146H.974Q1 .146 1 .214V.929Q1 1 .974 1H.028Q0 1 0 .929V.071Q0 0 .03 0Z" fill="none" stroke="#8fb396" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></span>
+            <span class="teaser-soon" data-i18n="dl.soon">Hamarosan</span>
+            <span class="universe-tagline" data-i18n="teaser.zl.tag">Játékok egy zöld városban</span>
+          </article>
         </div>
       </section>
 
@@ -1526,7 +1594,12 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "px.dl.tip":"Not out yet — wishlist soon!",
         /* shared status + downloads */
         "status.dev":"In development", "status.playable":"Playable",
-        "dl.aria":"Downloads", "dl.soon":"Coming soon"
+        "dl.aria":"Downloads", "dl.soon":"Coming soon",
+        "teaser.fedot.world":"ZÖLDLIGET UNIVERSE",
+        "teaser.fedot.text":"Cook, laugh, build your restaurant.",
+        "teaser.burrito.text":"An empty office. <span class=\"burrito-amount\">One million euros.</span> <span class=\"burrito-payoff\">You're the boss.</span>",
+        "teaser.zl.subtitle":"Cook, build, live green.",
+        "teaser.zl.tag":"Games in a green city"
       },
       hu: {
         "nav.sections":"Főmenü",
@@ -1607,7 +1680,12 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "px.dl.heading":"Töltsd le", "px.dl.note":"A bolti linkek az egyes buildek megjelenésekor kerülnek ki.",
         "px.dl.tip":"Még nincs kint — hamarosan felveheted a kívánságlistádra!",
         "status.dev":"Fejlesztés alatt", "status.playable":"Játszható",
-        "dl.aria":"Letöltések", "dl.soon":"Hamarosan"
+        "dl.aria":"Letöltések", "dl.soon":"Hamarosan",
+        "teaser.fedot.world":"ZÖLDLIGET UNIVERZUM",
+        "teaser.fedot.text":"Főzz, nevess, építs éttermet.",
+        "teaser.burrito.text":"Egy üres iroda. <span class=\"burrito-amount\">Egymillió euró.</span> <span class=\"burrito-payoff\">Te vagy a főnök.</span>",
+        "teaser.zl.subtitle":"Főzz, építs, élj zölden.",
+        "teaser.zl.tag":"Játékok egy zöld városban"
       },
       zh: {
         "nav.sections":"主导航",
@@ -1688,7 +1766,12 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "px.dl.heading":"获取方式", "px.dl.note":"各版本上线时将提供商店链接。",
         "px.dl.tip":"尚未发布 — 敬请期待加入愿望单！",
         "status.dev":"开发中", "status.playable":"可游玩",
-        "dl.aria":"下载", "dl.soon":"即将推出"
+        "dl.aria":"下载", "dl.soon":"即将推出",
+        "teaser.fedot.world":"ZÖLDLIGET 宇宙",
+        "teaser.fedot.text":"烹饪、欢笑，打造自己的餐厅。",
+        "teaser.burrito.text":"一间空办公室。<span class=\"burrito-amount\">一百万欧元。</span> <span class=\"burrito-payoff\">你就是老板。</span>",
+        "teaser.zl.subtitle":"烹饪、建造、绿色生活。",
+        "teaser.zl.tag":"绿色城市中的游戏"
       }
     };
 
