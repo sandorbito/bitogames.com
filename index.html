@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BITO GAMES — Independent software &amp; games studio</title>
-  <meta name="description" content="Játssz öt klasszikus táblajátékkal, fedezd fel a NOVA, a Pixel Art, a Szikra és a Műhely világát. Ahol a tudás játékká válik." data-i18n-attr="content:page.desc" />
+  <meta name="description" content="Játssz öt klasszikus táblajátékkal, fedezd fel a NOVA, Pixel Art, Szikra, Műhely és Zöldliget világát. Ahol a tudás játékká válik." data-i18n-attr="content:page.desc" />
   <meta name="theme-color" content="#191e18" />
   <link rel="canonical" href="https://bitogames.com/">
   <meta name="bito-release" content="classics-2026-12-16-go-szikra">
@@ -108,7 +108,8 @@
   .header-right{
     display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap;
   }
-  .nav-scroll{ display:flex; align-items:center; gap:1.1rem; }
+  .nav-scroll{ display:flex; align-items:center; flex-wrap:wrap; gap:1.1rem; }
+  #nav-zoldliget{white-space:nowrap;}
   .nav-scroll a, .nav-home{
     font-family:var(--font-mono); font-size:0.85rem; letter-spacing:0.05em;
     text-decoration:none; color:var(--text-dim); background:none; border:none;
@@ -1107,6 +1108,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         <button class="nav-uni" type="button" data-goto="pixel" data-i18n="nav.pixel">PIXEL</button>
         <button class="nav-uni" type="button" data-goto="szikra">SZIKRA</button>
         <button class="nav-uni" type="button" data-goto="muhely" data-i18n="nav.workshop">MŰHELY</button>
+        <button class="nav-uni" type="button" id="nav-zoldliget" data-i18n="nav.zoldliget" data-i18n-attr="aria-label:nav.zoldligetA11y">ZÖLDLIGET</button>
         <a href="#about" data-i18n="nav.about">About</a>
       </nav>
       <button class="nav-home" type="button" data-goto="landing" data-i18n="nav.home">← Studio</button>
@@ -1134,7 +1136,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         </p>
         <p class="hero-status">
           <span class="status-dot" aria-hidden="true"></span>
-          <span data-i18n="hero.status">STATUS: TWO UNIVERSES IN DEVELOPMENT</span>
+          <span data-i18n="hero.status">FIVE GAME WORLDS</span>
         </p>
       </div>
 
@@ -1263,7 +1265,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
             BITO GAMES független stúdió a Francia Riviérán. Böngészős játékokat készítünk, és Linuxra, macOS-re és Windowsra is fejlesztünk.
           </p>
           <p data-i18n-html="about.p2.html">
-            Az öt klasszikussal itt játszhatsz. Fedezd fel a NOVA, a Pixel Art és a Szikra világát! Negyedik világunk, a Műhely első játéka a BITO PC-szerviz: gépeket szerelsz, és közben tanulsz.
+            Az öt klasszikussal itt játszhatsz. Öt saját játékvilágot építünk: a NOVA a jövő sci-fi szimulációinak otthona; a Pixel Art a képpontos kalandoké; a Szikra a felfedezésé és a gondolkodásé; a Műhely a szerelés és az alkotás világa; a Zöldliget pedig egy barátságos, zöld városi élet- és vállalkozásszimulációs univerzum. A Műhelyben már játszhatsz a BITO PC-szervizzel, a Zöldliget első játéka, a Fedőt rá! hamarosan érkezik.
           </p>
           <p class="about-philosophy" data-i18n="about.quote">Ahol a tudás játékká válik</p>
         </div>
@@ -1292,7 +1294,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
             <span class="universe-cta" data-i18n="mh.status">Műhely felfedezése →</span>
             <span class="universe-tagline" data-i18n="mh.tag">Gépek, alkatrészek, kézzel fogható tudás</span>
           </button>
-          <article class="universe-card universe-card--zoldliget" aria-labelledby="zoldliget-teaser-title">
+          <article class="universe-card universe-card--zoldliget" id="zoldliget" aria-labelledby="zoldliget-teaser-title" tabindex="-1">
             <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="zl-shape" clipPathUnits="objectBoundingBox"><path d="M.03 0H.833C.875 0 .889 .146 .931 .146H.974Q1 .146 1 .214V.929Q1 1 .974 1H.028Q0 1 0 .929V.071Q0 0 .03 0Z"/></clipPath></defs></svg>
             <span class="zl-banner"><img src="assets/classics/zoldliget-coming-soon.webp" alt="" width="1672" height="941" loading="lazy" decoding="async"><span class="zl-banner-text"><small>BITO GAMES</small><strong id="zoldliget-teaser-title">Zöldliget</strong><span data-i18n="teaser.zl.subtitle">Főzz, építs, élj zölden.</span></span><svg class="sz-outline" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d="M.03 0H.833C.875 0 .889 .146 .931 .146H.974Q1 .146 1 .214V.929Q1 1 .974 1H.028Q0 1 0 .929V.071Q0 0 .03 0Z" fill="none" stroke="#8fb396" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></span>
             <span class="teaser-soon" data-i18n="dl.soon">Hamarosan</span>
@@ -1536,8 +1538,8 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "game.kikoto-13":"Harbor 13",
         "signup.disclosure":"This form sends your email address to FormSubmit so BITO Games can notify you of releases.",
         "page.title":"BITO Games | Browser games and indie projects",
-        "page.desc":"Play five classic board games and explore NOVA, Pixel Art, Szikra and the Workshop. Where knowledge becomes play.",
-        "nav.universes":"Game worlds", "nav.workshop":"WORKSHOP", "nav.nova":"NOVA", "nav.pixel":"PIXEL", "signup.title":"Release news", "signup.desc":"Get an email when we release a new game.", "signup.placeholder":"your@email.com", "signup.button":"Notify me", "signup.note.html":"Or write to <a href=\"mailto:info@bitogames.com\">info@bitogames.com</a>", "signup.ok":"Thanks. Your request was sent.", "signup.sending":"Sending…", "signup.fail":"The request could not be sent. Please try again later.", "signup.invalid":"Please enter a valid email.", "nav.about":"About", "nav.home":"← Home", "nav.back":"Back to BITO Games",
+        "page.desc":"Play five classic board games and explore NOVA, Pixel Art, Szikra, the Workshop and Zöldliget. Where knowledge becomes play.",
+        "nav.universes":"Game worlds", "nav.workshop":"WORKSHOP", "nav.zoldliget":"ZÖLDLIGET", "nav.zoldligetA11y":"Explore the Zöldliget Universe", "nav.nova":"NOVA", "nav.pixel":"PIXEL", "signup.title":"Release news", "signup.desc":"Get an email when we release a new game.", "signup.placeholder":"your@email.com", "signup.button":"Notify me", "signup.note.html":"Or write to <a href=\"mailto:info@bitogames.com\">info@bitogames.com</a>", "signup.ok":"Thanks. Your request was sent.", "signup.sending":"Sending…", "signup.fail":"The request could not be sent. Please try again later.", "signup.invalid":"Please enter a valid email.", "nav.about":"About", "nav.home":"← Home", "nav.back":"Back to BITO Games",
         "go.tag":"CLASSIC STRATEGY",
         "go.title":"Go",
         "go.desc":"Surround territory with black and white stones. Start with a quick 9×9 game against the computer.",
@@ -1556,7 +1558,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "hero.nile":"Play Nile","hero.learn":"Learn to play Go","hero.title":"Classics, reimagined.", "hero.subtitle":"Classics, reimagined.",
         "hero.tagline.html":"Free browser games and stories that make you think. No account or download needed.",
         "go.tile":"Claim territory on one of three board sizes.", "go.tileCta":"Play against the computer",
-        "hero.status":"Three worlds in development",
+        "hero.status":"Five game worlds",
         "sz.subtitle":"Play and learn",
         "sz.enter":"Explore Szikra →",
         "sz.tag":"Games for curious minds",
@@ -1569,7 +1571,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "sz.nileDesc":"An ancient Egyptian card game: look for clues, compare explanations and decide.",
         "about.title":"About BITO Games",
         "about.p1.html":"BITO GAMES is an independent studio on the Côte d’Azur. We make browser games and develop titles for Linux, macOS and Windows.",
-        "about.p2.html":"Play five classics here. Discover NOVA, Pixel Art and Szikra, and our newest world, the Workshop: in BITO PC Repair you build computers and learn as you go.",
+        "about.p2.html":"Play five classics here. We are building five game worlds: NOVA is home to futuristic sci-fi simulations; Pixel Art to pixel-art adventures; Szikra to discovery and thinking; the Workshop to hands-on building and repair; and Zöldliget to friendly, green urban life and business simulations. BITO PC Repair is already playable in the Workshop, while Zöldliget’s first game, Fedőt rá!, is coming soon.",
         "about.quote":"Where knowledge becomes play.",
         "universes.title":"In development",
         "universes.nova.cta":"Explore NOVA →", "universes.nova.tag":"Science fiction and racing simulations",
@@ -1625,8 +1627,8 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "game.kikoto-13":"Kikötő 13",
         "signup.disclosure":"Az űrlap a FormSubmit szolgáltatáson keresztül továbbítja az e-mail-címedet a BITO Gamesnek az értesítésekhez.",
         "page.title":"BITO Games | Böngészős játékok és független fejlesztés",
-        "page.desc":"Játssz öt klasszikus táblajátékkal, fedezd fel a NOVA, a Pixel Art, a Szikra és a Műhely világát. Ahol a tudás játékká válik.",
-        "nav.universes":"Játékvilágok", "nav.workshop":"MŰHELY", "nav.nova":"NOVA", "nav.pixel":"PIXEL", "signup.title":"Megjelenési hírek", "signup.desc":"E-mailben szólunk, amikor új játékunk jelenik meg.", "signup.placeholder":"email@cimed.hu", "signup.button":"Kérek értesítést", "signup.note.html":"Vagy írj: <a href=\"mailto:info@bitogames.com\">info@bitogames.com</a>", "signup.ok":"Köszönjük! Az értesítési kérésedet elküldtük.", "signup.sending":"Küldés…", "signup.fail":"Nem sikerült elküldeni a kérést. Próbáld újra később.", "signup.invalid":"Adj meg egy érvényes e-mail címet.", "nav.about":"Rólunk", "nav.home":"← Főoldal", "nav.back":"Vissza a BITO Games főoldalára",
+        "page.desc":"Játssz öt klasszikus táblajátékkal, fedezd fel a NOVA, Pixel Art, Szikra, Műhely és Zöldliget világát. Ahol a tudás játékká válik.",
+        "nav.universes":"Játékvilágok", "nav.workshop":"MŰHELY", "nav.zoldliget":"ZÖLDLIGET", "nav.zoldligetA11y":"A Zöldliget Univerzum felfedezése", "nav.nova":"NOVA", "nav.pixel":"PIXEL", "signup.title":"Megjelenési hírek", "signup.desc":"E-mailben szólunk, amikor új játékunk jelenik meg.", "signup.placeholder":"email@cimed.hu", "signup.button":"Kérek értesítést", "signup.note.html":"Vagy írj: <a href=\"mailto:info@bitogames.com\">info@bitogames.com</a>", "signup.ok":"Köszönjük! Az értesítési kérésedet elküldtük.", "signup.sending":"Küldés…", "signup.fail":"Nem sikerült elküldeni a kérést. Próbáld újra később.", "signup.invalid":"Adj meg egy érvényes e-mail címet.", "nav.about":"Rólunk", "nav.home":"← Főoldal", "nav.back":"Vissza a BITO Games főoldalára",
         "go.tag":"KLASSZIKUS STRATÉGIA",
         "go.title":"Gó",
         "go.desc":"Keríts területet fekete és fehér kövekkel. Kezdj egy rövid, 9×9-es partival a gép ellen.",
@@ -1645,7 +1647,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "hero.nile":"Próbáld ki a Nílust","hero.learn":"Tanulj meg gózni","hero.title":"Klasszikusok, új köntösben.", "hero.subtitle":"Klasszikusok, új köntösben.",
         "hero.tagline.html":"Ingyenes böngészős játékok és gondolkodtató történetek. Fiók és letöltés nélkül.",
         "go.tile":"Keríts területet; válassz három táblaméretből.", "go.tileCta":"Játék indítása",
-        "hero.status":"Három világ fejlesztés alatt",
+        "hero.status":"Öt játékvilág",
         "sz.subtitle":"Tanulj és játssz",
         "sz.enter":"Szikra felfedezése →",
         "sz.tag":"Játékok kíváncsi gondolkodóknak",
@@ -1658,7 +1660,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "sz.nileDesc":"Egy ókori egyiptomi kártyajáték: keress nyomokat, vesd össze a magyarázatokat, és dönts.",
         "about.title":"A BITO Gamesről",
         "about.p1.html":"A BITO GAMES független stúdió a Francia Riviérán. Böngészős játékokat készítünk, és Linuxra, macOS-re és Windowsra is fejlesztünk.",
-        "about.p2.html":"Az öt klasszikussal itt játszhatsz. Fedezd fel a NOVA, a Pixel Art és a Szikra világát! Negyedik világunk, a Műhely első játéka a BITO PC-szerviz: gépeket szerelsz, és közben tanulsz.",
+        "about.p2.html":"Az öt klasszikussal itt játszhatsz. Öt saját játékvilágot építünk: a NOVA a jövő sci-fi szimulációinak otthona; a Pixel Art a képpontos kalandoké; a Szikra a felfedezésé és a gondolkodásé; a Műhely a szerelés és az alkotás világa; a Zöldliget pedig egy barátságos, zöld városi élet- és vállalkozásszimulációs univerzum. A Műhelyben már játszhatsz a BITO PC-szervizzel, a Zöldliget első játéka, a Fedőt rá! hamarosan érkezik.",
         "about.quote":"Ahol a tudás játékká válik",
         "universes.title":"Fejlesztés alatt",
         "universes.nova.cta":"NOVA felfedezése →", "universes.nova.tag":"Sci-fi és autóverseny-szimulációk",
@@ -1711,8 +1713,8 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "game.kikoto-13":"十三号港口",
         "signup.disclosure":"此表单通过 FormSubmit 将邮箱地址转发给 BITO Games，用于发送发布通知。",
         "page.title":"BITO Games｜网页游戏与独立开发",
-        "page.desc":"畅玩五款经典桌游，探索 NOVA、Pixel Art、Szikra 和工坊。让知识变成游戏。",
-        "nav.universes":"游戏世界", "nav.workshop":"工坊", "nav.nova":"NOVA", "nav.pixel":"PIXEL", "signup.title":"发布动态", "signup.desc":"新游戏发布时，我们会发邮件通知你。", "signup.placeholder":"your@email.com", "signup.button":"通知我", "signup.note.html":"或写信至 <a href=\"mailto:info@bitogames.com\">info@bitogames.com</a>", "signup.ok":"谢谢，通知请求已发送。", "signup.sending":"正在发送…", "signup.fail":"发送失败，请稍后重试。", "signup.invalid":"请输入有效的电子邮箱地址。", "nav.about":"关于", "nav.home":"← 首页", "nav.back":"返回 BITO Games 首页",
+        "page.desc":"畅玩五款经典桌游，探索 NOVA、Pixel Art、Szikra、工坊和 Zöldliget。让知识变成游戏。",
+        "nav.universes":"游戏世界", "nav.workshop":"工坊", "nav.zoldliget":"ZÖLDLIGET", "nav.zoldligetA11y":"探索 Zöldliget 宇宙", "nav.nova":"NOVA", "nav.pixel":"PIXEL", "signup.title":"发布动态", "signup.desc":"新游戏发布时，我们会发邮件通知你。", "signup.placeholder":"your@email.com", "signup.button":"通知我", "signup.note.html":"或写信至 <a href=\"mailto:info@bitogames.com\">info@bitogames.com</a>", "signup.ok":"谢谢，通知请求已发送。", "signup.sending":"正在发送…", "signup.fail":"发送失败，请稍后重试。", "signup.invalid":"请输入有效的电子邮箱地址。", "nav.about":"关于", "nav.home":"← 首页", "nav.back":"返回 BITO Games 首页",
         "go.tag":"经典策略",
         "go.title":"围棋",
         "go.desc":"用黑白棋子围住地盘，先与电脑来一局 9 路棋。",
@@ -1731,7 +1733,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "hero.nile":"试玩尼罗河","hero.learn":"学习围棋","hero.title":"经典游戏，焕然一新。", "hero.subtitle":"经典游戏，焕然一新。",
         "hero.tagline.html":"免费的网页游戏和启发思考的故事。无需注册或下载。",
         "go.tile":"三种棋盘尺寸，围出你的地盘。", "go.tileCta":"开始游戏",
-        "hero.status":"三个世界开发中",
+        "hero.status":"五个游戏世界",
         "sz.subtitle":"边玩边学",
         "sz.enter":"探索 Szikra →",
         "sz.tag":"给好奇心的游戏",
@@ -1744,7 +1746,7 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
         "sz.nileDesc":"一款古埃及主题的卡牌游戏：寻找线索、比较解释，再做出决定。",
         "about.title":"关于 BITO Games",
         "about.p1.html":"BITO GAMES 是蔚蓝海岸的独立工作室。我们制作浏览器游戏，也为 Linux、macOS 和 Windows 开发作品。",
-        "about.p2.html":"五款经典游戏可直接游玩。探索 NOVA、Pixel Art 和 Szikra 的世界！第四个世界“工坊”的第一款游戏是 BITO 电脑维修：动手组装电脑，边做边学。",
+        "about.p2.html":"五款经典游戏可直接游玩。我们正在打造五个游戏世界：NOVA 带你体验未来科幻模拟；Pixel Art 带来像素艺术冒险；Szikra 鼓励探索与思考；工坊专注动手制作与维修；Zöldliget 则是一个亲切、绿色的城市生活与经营模拟宇宙。工坊的 BITO 电脑维修已可游玩，Zöldliget 的首款游戏《Fedőt rá!》即将推出。",
         "about.quote":"让知识变成游戏",
         "universes.title":"开发中",
         "universes.nova.cta":"探索 NOVA →", "universes.nova.tag":"科幻与赛车模拟",
@@ -1987,6 +1989,12 @@ dialog.chess-stage,dialog.go-showcase{overscroll-behavior:contain} .chess-stage 
           e.preventDefault();
           showView(b.getAttribute('data-goto'));
         });
+      });
+      document.getElementById("nav-zoldliget").addEventListener("click", function(){
+        if(document.body.dataset.view !== "landing") showView("landing");
+        var target = document.getElementById("zoldliget");
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:"start"});
       });
       document.querySelectorAll('#view-pixel a[href="#pixel-games"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById('pixel-games').scrollIntoView();}));
       function restoreView(){
