@@ -14,10 +14,10 @@ export const FIELD = [["12", "#e8c14a", "tiszta", 1.6], ["07", "#ff6a2a", "tamad
 /** Where the cars stand before the start: [x, z] on the painted places. */
 export const gridAt = (track, i) => { const p = track.point(-(2.75 + i * 1.75), i % 2 ? -2.4 : 2.4); return [p.x, p.z]; };
 
-export function createRace(track, { laps: LAPS = 3, level = "konnyu", field = FIELD } = {}) {
+export function createRace(track, { laps: LAPS = 3, level = "konnyu", field = FIELD, tune = null } = {}) {
   const n = field.length, cars = field.map((f, i) => Object.assign(createCar(track, gridAt(track, FIELD.length - n + i)), { who: f, lane: 0, stuck: 0, side: 1, ghost: 0, marks: [0], done: null, laps: createLaps(track) })), me = cars[n - 1], rivals = cars.slice(0, -1);
   const R = { cars, me, rivals, laps: me.laps, LAPS, level, wait: WAIT, place: n, end: null, go: false, since: 0, fast: null };
-  cars.forEach((c, i) => { c.first = Math.floor(c.total); c.lane = c.d; if (c !== me) { const f = 1 - (n > 2 ? i / (n - 2) - 0.5 : 0) * SPREAD; c.pace = [LEVELS[level][0] * f, Math.min(1, LEVELS[level][1] * f)]; c.setHelp("teljes"); } });
+  cars.forEach((c, i) => { if (tune) c.tune = c === me ? tune.me : tune.riv; c.first = Math.floor(c.total); c.lane = c.d; if (c !== me) { const f = 1 - (n > 2 ? i / (n - 2) - 0.5 : 0) * SPREAD; c.pace = [LEVELS[level][0] * f, Math.min(1, LEVELS[level][1] * f)]; c.setHelp("teljes"); } });
   const ahead = (a, b) => { let d = b.u - a.u; if (d > track.N / 2) d -= track.N; if (d < -track.N / 2) d += track.N; return d * STEP; }; // metres from a to b along the track
   const free = (o) => o.ghost > 0 || o.done !== null && o === me; // nobody can touch it
 
@@ -77,7 +77,7 @@ export function createRace(track, { laps: LAPS = 3, level = "konnyu", field = FI
   };
   /** The same race once more, from this very moment: it can run ahead without the picture, to know everybody's real finishing time. */
   R.copy = () => {
-    const Q = createRace(track, { laps: LAPS, level, field }), take = (to, from) => { for (const k in from) { const v = from[k]; if (typeof v === "function" || k === "who" || k === "laps" || k === "LAPS") continue; to[k] = Array.isArray(v) ? v.slice() : v; } };
+    const Q = createRace(track, { laps: LAPS, level, field, tune }), take = (to, from) => { for (const k in from) { const v = from[k]; if (typeof v === "function" || k === "who" || k === "laps" || k === "LAPS") continue; to[k] = Array.isArray(v) ? v.slice() : v; } };
     cars.forEach((c, i) => { take(Q.cars[i], c); take(Q.cars[i].laps, c.laps); }); for (const k of ["wait", "place", "end", "go", "since", "fast"]) Q[k] = R[k]; return Q;
   };
   return R;

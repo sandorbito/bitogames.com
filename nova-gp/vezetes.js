@@ -31,18 +31,20 @@ export function createTrack(data) {
 
 const GRIP = { aszfalt: 1, razoko: 0.94, kifuto: 0.84, fu: 0.5 };
 /** Sideways grip in m/s2: the wings press the car down as it goes faster. */
-export const grip = (v) => 27 + 0.0028 * v * v;
+export const grip = (v, t = TUNE) => 27 * t.gumi + 0.0028 * t.szarny * v * v;
+/** The plain car. The garage of the championship changes these: motor, brakes, tyres, wings (grip at speed), and the air it has to push away. */
+export const TUNE = Object.freeze({ motor: 1, fek: 1, gumi: 1, szarny: 1, leg: 1 });
 
 /** The driving helps. slide: how far the car may be asked beyond its grip; margin: how early it brakes for a bend. "regi" is the first model, without sliding. */
 export const HELPS = { teljes: { nev: "Teljes", slide: 0.1, margin: 0.87 }, sport: { nev: "Sport", slide: 0.15, margin: 0.95 }, regi: { nev: "Régi", slide: 0, margin: 0.9, old: true } };
 
 export function createCar(track, start) {
-  const c = { x: 0, z: 0, y: 0, v: 0, dir: 0, head: 0, k: 0, steer: 0, u: 0, d: 0, on: "aszfalt", total: 0, best: 0, hit: 0, brake: 0, help: 0, wrong: false, easy: true, margin: 0.87, power: 1, slide: 0.1, tow: 0, old: false, ex: 0, ax: 0, ay: 0, use: 0 }; c.setHelp = (id) => { const h = HELPS[id]; c.slide = h.slide; c.margin = h.margin; c.old = !!h.old; };
+  const c = { x: 0, z: 0, y: 0, v: 0, dir: 0, head: 0, k: 0, steer: 0, u: 0, d: 0, on: "aszfalt", total: 0, best: 0, hit: 0, brake: 0, help: 0, wrong: false, easy: true, margin: 0.87, power: 1, slide: 0.1, tow: 0, old: false, tune: TUNE, ex: 0, ax: 0, ay: 0, use: 0 }; c.setHelp = (id) => { const h = HELPS[id]; c.slide = h.slide; c.margin = h.margin; c.old = !!h.old; };
   c.put = (x, z, t) => { const f = track.find(x, z); Object.assign(c, { x, z, u: f.u, d: f.d, y: f.y, dir: t ?? f.t, head: t ?? f.t, v: 0, k: 0, steer: 0, hit: 0, ex: 0, ax: 0, ay: 0 }); };
   c.put(...start); c.best = c.total = c.u > track.N / 2 ? c.u - track.N : c.u;
   c.reset = () => { const p = track.point(c.u, clamp(c.d, -3, 3)), keep = c.total; c.put(p.x, p.z, p.t); c.total = keep; };
   /** How hard to brake now for the bends ahead, 0..1. */
-  c.need = (margin = 1) => { let w = 0; const v = Math.max(0, c.v), far = Math.min(70, 6 + (v * v) / 200); for (let j = 1; j <= far; j++) { const b = Math.abs(track.bend[Math.floor(c.u + j) % track.N]); if (b < 0.003) continue; let s = 40; for (let q = 0; q < 3; q++) s = Math.sqrt(grip(s) / b); s = Math.min(s, 95) * margin; w = Math.max(w, (v * v - s * s) / (2 * Math.max(3, (j - 1.5) * STEP)) / 27); } return clamp((w - 0.72) * 4, 0, 1); };
+  c.need = (margin = 1) => { let w = 0; const v = Math.max(0, c.v), far = Math.min(70, 6 + (v * v) / 200); for (let j = 1; j <= far; j++) { const b = Math.abs(track.bend[Math.floor(c.u + j) % track.N]); if (b < 0.003) continue; let s = 40; for (let q = 0; q < 3; q++) s = Math.sqrt(grip(s, c.tune) / b); s = Math.min(s, 95) * margin; w = Math.max(w, (v * v - s * s) / (2 * Math.max(3, (j - 1.5) * STEP)) / (27 * c.tune.fek)); } return clamp((w - 0.72) * 4, 0, 1); };
 
   /** One small step. want: { gas, brake: 0..1, steer: -1..1, left is + } */
   c.step = (dt, want) => {
@@ -54,7 +56,7 @@ export function createCar(track, start) {
     const goal = clamp(want.steer, -1, 1), rate = Math.abs(goal) < Math.abs(c.steer) || goal * c.steer < 0 ? 7 : 4.6 - Math.min(2.4, v * 0.03);
     c.steer += clamp(goal - c.steer, -rate * dt, rate * dt);
     // one grip for everything: what the brakes or the motor use is missing in the bend
-    const push = c.v > 0 ? c.power * gas * Math.min(14 * (0.45 + 0.55 * g), 694 / Math.max(v, 1)) : 0, full = grip(v) * g, side = full * Math.sqrt(1 - Math.min(0.6, (0.55 * c.brake) ** 2 + (c.old ? 0 : (push / Math.max(full, 1)) ** 2))), kMax = Math.min(0.12, side / Math.max(v * v, 1)), most = kMax * (1 + c.slide); let k = c.steer * Math.min(0.12, most);
+    const push = c.v > 0 ? c.power * c.tune.motor * gas * Math.min(14 * (0.45 + 0.55 * g), 694 / Math.max(v, 1)) : 0, full = grip(v, c.tune) * g, side = full * Math.sqrt(1 - Math.min(0.6, (0.55 * c.brake) ** 2 + (c.old ? 0 : (push / Math.max(full, 1)) ** 2))), kMax = Math.min(0.12, side / Math.max(v * v, 1)), most = kMax * (1 + c.slide); let k = c.steer * Math.min(0.12, most);
     if (c.easy && !back && Math.abs(rel) < 0.6 && Math.abs(c.d) < 9) { // the easy way leans into the bend a little by itself, and more so when the car is about to leave the asphalt
       const soon = c.d + Math.sin(rel) * v * 0.45, over = Math.sign(soon) * Math.max(0, Math.abs(soon) - 3.6); k = clamp(k + 0.5 * track.bendAt(c.u + v * 0.03) - clamp(over * 0.0035, -0.012, 0.012) + (Math.abs(goal) < 0.05 ? -rel * 0.012 : 0), -most, most);
     }
@@ -63,9 +65,9 @@ export function createCar(track, start) {
     c.k += (k - c.k) * Math.min(1, dt * 9);
     if (Math.abs(c.k) > kMax) c.k = Math.sign(c.k) * kMax;
     // along: motor, air, brakes, grass
-    let a = -Math.sign(c.v) * (0.0009 * (1 - c.tow) * v * v + 6 * c.ex + 0.05 * Math.abs(c.k) * v * v + (gas > 0.05 ? 0 : 2.6)); if (c.on === "kifuto" && v > 22) a -= Math.sign(c.v) * (2 + 0.05 * v); if (c.on === "fu" && v > 11) a -= Math.sign(c.v) * (7 + 0.16 * v);
+    let a = -Math.sign(c.v) * (0.0009 * c.tune.leg * (1 - c.tow) * v * v + 6 * c.ex + 0.05 * Math.abs(c.k) * v * v + (gas > 0.05 ? 0 : 2.6)); if (c.on === "kifuto" && v > 22) a -= Math.sign(c.v) * (2 + 0.05 * v); if (c.on === "fu" && v > 11) a -= Math.sign(c.v) * (7 + 0.16 * v);
     if (gas > 0 && c.v > -0.5) a += c.v > 0 ? push : c.power * gas * 14 * (0.45 + 0.55 * g); else if (gas > 0) a += 26 * gas;
-    if (brake > 0) { if (c.v > 0.4) a -= brake * (30 + 0.002 * v * v) * (0.35 + 0.65 * g); else if (want.brake > 0 && gas < 0.05) a = c.v > -9 ? -6 * want.brake : 0; }
+    if (brake > 0) { if (c.v > 0.4) a -= brake * c.tune.fek * (30 + 0.002 * v * v) * (0.35 + 0.65 * g); else if (want.brake > 0 && gas < 0.05) a = c.v > -9 ? -6 * want.brake : 0; }
     const was = c.v; c.v += a * dt; if (was * c.v < 0 && want.brake < 0.05) c.v = 0; if (Math.abs(c.v) < 0.12 && gas < 0.05 && want.brake < 0.05) c.v = 0;
     c.dir = turn(c.dir + c.v * c.k * dt); const slip = c.v > 3 ? (c.k * v * v / Math.max(side, 1)) * (c.on === "fu" ? 0.16 : 0.055) + Math.sign(c.k) * Math.min(0.3, 0.7 * c.ex) : 0; c.ax = (c.v - was) / dt; c.ay = c.k * v * v; c.use = Math.abs(c.ay) / Math.max(side, 1);
     c.head = turn(c.head + turn(c.dir + slip - c.head) * Math.min(1, dt * 10));

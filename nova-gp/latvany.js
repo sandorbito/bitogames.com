@@ -52,9 +52,9 @@ export async function createView(canvas, track, palya, onLoad, { keep = false } 
   /** The car: body, four wheels that turn, and a shadow on the ground. */
   function createCarView({ no, colour }) {
     pictures[no] ??= plate(no); const paint = KNOWN[no] ?? no; FESTES[paint] ??= { nev: no, szam: no, karbon: 0xffffff, "karbon-festett": tone(colour, 0), "szalcsiszolt-fem": tone(colour, -0.45), jegkek: tone(colour, 0.45), rez: tone(colour, -0.2) };
-    const src = fest(near.clone(true), paint, pictures), root = new T.Group(), body = new T.Group(), wheels = []; src.updateMatrixWorld(true); root.add(body); scene.add(root);
+    const src = fest(near.clone(true), paint, pictures), mats = new Map(), root = new T.Group(), body = new T.Group(), wheels = []; src.updateMatrixWorld(true); root.add(body); scene.add(root);
     const under = (o, re) => { for (let p = o; p; p = p.parent) if (re.test(p.name)) return p; return null; }, own = (o) => !under(o, /^utkozes/);
-    for (const [mat, list] of byMaterial(meshesOf(src, (o) => own(o) && !under(o, /^(kormany|forgas)-/)))) { const o = new T.Mesh(keep1(mat.name, () => pack(list, src)), mat); body.add(o); }
+    for (const [mat, list] of byMaterial(meshesOf(src, (o) => own(o) && !under(o, /^(kormany|forgas)-/)))) { mats.set(mat, { color: mat.color.getHex(), map: mat.map, metalnessMap: mat.metalnessMap, roughnessMap: mat.roughnessMap, metalness: mat.metalness, roughness: mat.roughness }); const o = new T.Mesh(keep1(mat.name, () => pack(list, src)), mat); body.add(o); }
     // from far away: the simple model in one piece, in the car's own colours
     const small = fest(far.clone(true), paint, pictures); small.updateMatrixWorld(true); const plain = meshesOf(small, (o) => own(o) && !/^rajtszam/.test(o.material.name)); for (const o of plain) if (o.material.map) { o.material.map = null; o.material.color.setHex(0x1b1f23); } const distant = new T.Mesh(pack(plain, small, true), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.35 })); distant.visible = false; root.add(distant);
     const matt = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), metal = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.85 });
@@ -73,7 +73,12 @@ export async function createView(canvas, track, palya, onLoad, { keep = false } 
       root.position.set(x, mid, z); root.rotation.set(-Math.atan(pz), head, Math.atan(px), "YXZ"); wheels.forEach((w, i) => { w.steer.position.y = w.r + h[i] - mid - at[i][0] * px - at[i][1] * pz; });
       body.rotation.set(pitch, 0, roll); body.position.y = Math.abs(pitch) * 1.7 + Math.abs(roll) * 0.7; root.updateMatrixWorld(true); return mid;
     }
-    return { root, body, wheels, place };
+    /** Other colours on the same car (bajnoksag.js, FESTESEK); {} gives its own ones back. */
+    function repaint(f) {
+      for (const [m, was] of mats) { Object.assign(m, { map: was.map, metalnessMap: was.metalnessMap, roughnessMap: was.roughnessMap, metalness: was.metalness, roughness: was.roughness }); m.color.setHex(was.color);
+        if (/^karbon/.test(m.name) && f[m.name] !== undefined) Object.assign(m, { map: null, metalnessMap: null, roughnessMap: null, metalness: f.fenyes ? 0.85 : 0.35, roughness: f.fenyes ? 0.18 : 0.3 }); if (f[m.name] !== undefined) m.color.setHex(f[m.name]); if (f.sotetszam && m.name === "rajtszam-szarny") m.color.setHex(0x10161c); m.needsUpdate = true; }
+    }
+    return { root, body, wheels, place, repaint };
   }
 
   let scale = 1, w = 0, h = 0;
