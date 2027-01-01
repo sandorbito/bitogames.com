@@ -43,8 +43,8 @@ try {
   // ---- the screens
   const outlines = Object.fromEntries(PALYAK.map((p, i) => { const q = datas[i].pont, x = q.map((a) => a[0]), y = q.map((a) => a[1]), l = Math.min(...x) - 20, o = Math.min(...y) - 20; return [p.id, { ut: "M" + q.map((a) => a[0].toFixed(0) + " " + a[1].toFixed(0)).join("L") + "Z", keret: [l, o, Math.max(...x) + 20 - l, Math.max(...y) + 20 - o].map(Math.round).join(" ") }]; }));
   const medals = () => Object.fromEntries(PALYAK.map((p) => { const m = mine(p.id), best = m.legjobb[save.seged]; return [p.id, { ...m.erem, vanido: !!MEDALS[p.id]?.[save.seged], ido: medal(save.seged, best, p.id), legjobb: best }]; }));
-  /** Another arena: the new one stands before the page comes back; the loading page covers the work. */
-  const use = (p, then) => { if (p === palya) return then(); palya = p; track = lines[PALYAK.indexOf(p)]; $("toltes").hidden = false; $("toltes").style.setProperty("--f", 1); note(palya.nev); setTimeout(() => { try { view.setArena(track, palya); pit = pitAt(); then(); } finally { $("toltes").hidden = true; } }, 40); };
+  /** Another arena: the new one stands before the page comes back; the loading page covers the work. Until then no button counts, and a save link waits. */
+  let busy = false; const use = (p, then) => { if (p === palya) return then(); busy = true; palya = p; track = lines[PALYAK.indexOf(p)]; $("toltes").hidden = false; $("toltes").style.setProperty("--f", 1); note(palya.nev); setTimeout(() => { try { view.setArena(track, palya); pit = pitAt(); then(); } finally { busy = false; $("toltes").hidden = true; fromLink(); } }, 40); };
   const move = (id) => { if (!PALYAK.some((p) => p.id === id)) return; save.arena = id; keep(); act.arena(); };
   /** Everything the championship and garage pages show. */
   const standing = () => { const B = save.bajnok, S = B.szezon; return { kredit: B.kredit, liga: B.liga, kupak: B.kupak, festes: B.festes, nezett: viewed, festesek: BAJ.FESTESEK.map((f) => ({ id: f.id, minta: f.minta, nyitva: opened().includes(f.id) })), reszek: BAJ.RESZEK.map((id) => ({ id, szint: B.reszek[id], ar: BAJ.ara(B, id) })), ...(S ? { szint: S.szint, szezonliga: S.liga, hely: S.hely, futam: S.futamok.length, sorok: BAJ.tabla(B, FIELD).map((r) => ({ ...r, me: r.no === FIELD[ME].no })), naptar: Array.from({ length: BAJ.FUTAMOK }, (_, i) => ({ nev: BAJ.palyaja(i).nev, szin: BAJ.palyaja(i).szin, hely: S.futamok[i] ? S.futamok[i].indexOf(FIELD[ME].no) + 1 : null })) } : {}) }; };
@@ -60,8 +60,8 @@ try {
     mentes: () => show("mentes"), mentesbol: () => show("beallitas"), megse: () => { incoming = null; act.nyito(); },
     betolt: () => { if (!incoming) return act.megse(); for (const p of PALYAK) { const a = mine(p.id), b = mine(p.id, incoming); a.erem = { ...a.erem, ...b.erem }; for (const h in b.legjobb) a.legjobb[h] = Math.min(a.legjobb[h] ?? Infinity, b.legjobb[h]); } save.bajnok = incoming.bajnok; incoming = null; dress(); keep(); act.nyito(); } };
   /** A save link was opened: nothing is taken over before the player says so. */
-  let incoming = null; const fromLink = () => { if (!isSave(location.hash)) return false; const o = unpack(location.hash); incoming = o && results(o); history.replaceState(null, "", location.pathname + location.search); mod = "gyors"; home("betoltes"); return true; }; addEventListener("hashchange", fromLink);
-  const on = (k, v) => { lieDown(); startSound(); if (k !== "torles" && k !== "felad") sure = false; if (act[k]) return act[k](v); if (!(k in save)) return; save[k] = v; keep(); if (k === "nyelv") display.setLang(v); if (k === "motorhang") sound?.setKind(v); if (k === "seged" && !race.end) { if (car.margin !== HELPS[v].margin) used = laps.lap && race.go ? "" : v; car.setHelp(v); } show(page, true); };
+  let incoming = null; const fromLink = () => { if (busy || !isSave(location.hash)) return false; settle(); dress(); const o = unpack(location.hash); incoming = o && results(o); history.replaceState(null, "", location.pathname + location.search); mod = "gyors"; home("betoltes"); return true; }; addEventListener("hashchange", fromLink);
+  const on = (k, v) => { if (busy) return; lieDown(); startSound(); if (k !== "torles" && k !== "felad") sure = false; if (act[k]) return act[k](v); if (!(k in save)) return; save[k] = v; keep(); if (k === "nyelv") display.setLang(v); if (k === "motorhang") sound?.setKind(v); if (k === "seged" && !race.end) { if (car.margin !== HELPS[v].margin) used = laps.lap && race.go ? "" : v; car.setHelp(v); } show(page, true); };
   const reset = () => { if (!going || !race.go || race.end) return; race.reset(); a = b = pose(); eye.dir = car.dir; eye.v = 0; slowFor = 0; };
   const flip = () => { quiet = !quiet; sound?.setQuiet(quiet); };
   addEventListener("blur", () => { if (!finger() && page === null && !race.end) pause(); }); // on a computer: another window came to the front
@@ -123,12 +123,14 @@ try {
     if (race.end && !result) finish();
   }
   /** After our flag: a copy of the race runs ahead without the picture, a little in every frame, so everybody gets a real time. */
-  function finish(ms = 6) {
+  function finish(ms = 6, now = false) {
     ahead ??= { R: race.copy(), n: 0 }; const Q = ahead.R, t0 = performance.now(), idle = { gas: 0, brake: 0, steer: 0 }; let open = true; while (performance.now() - t0 < ms && (open = Q.cars.some((c) => c.done === null) && ahead.n < 120 * 180)) { for (let i = 0; i < 12; i++) Q.step(DT, idle); ahead.n += 12; }
-    if (open || race.since < race.end.at + 1.5) return; const o = Q.order(), e = race.end, place = o.indexOf(Q.me) + 1;
+    if (open || (!now && race.since < race.end.at + 1.5)) return; const o = Q.order(), e = race.end, place = o.indexOf(Q.me) + 1;
     result = { seged: bestWith, szint: race.level, erem: bestWith && medal(bestWith, e.best, palya.id), vanido: !!MEDALS[palya.id]?.[bestWith ?? save.seged], place, best: e.best, sectors: e.sectors, rows: o.map((c, i) => ({ place: i + 1, no: c.who.no, colour: c.who.colour, me: c === Q.me, time: c.done, gap: c.done === null ? null : c.done - o[0].done })) };
     if (season()) { result.jutalom = BAJ.rogzit(save.bajnok, o.map((c) => c.who.no), FIELD); keep(); } else { const m = mine(); m.erem = { ...m.erem, celba: true, dobogo: m.erem.dobogo || place <= 3, gyozelem: m.erem.gyozelem || place === 1 }; keep(); } result.festesek = opened().filter((f) => !had.includes(f)); if (page === null) show("eredmeny");
   }
+  /** Whoever leaves between the flag and the result page (another page, a closed or sleeping browser) has still driven the race: it is finished and written down at once. */
+  const settle = () => { if (race?.end && !result) finish(Infinity, true); }; addEventListener("pagehide", settle); document.addEventListener("visibilitychange", () => { if (document.hidden) settle(); });
   function advance(dt) { want = controls.read(); a = b; const over = race.end; race.step(dt, want); b = pose();
     if (laps.news && !over) { if (laps.news === "best") bestWith = used || null; const m = mine().legjobb; if (mod === "gyors" && used && !(m[used] <= laps.last)) { m[used] = laps.last; keep(); } used = save.seged; } // a lap belongs to the help it was driven with from line to line
   }
