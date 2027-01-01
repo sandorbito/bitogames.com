@@ -4,9 +4,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turn = (a) => Math.atan2
 export const WAIT = 3.6;
 /** How much of the car the rivals use: how early they brake, how much gas they give. Never more than the player's car has. */
 export const LEVELS = { konnyu: [0.76, 0.74], kozepes: [0.86, 0.91], nehez: [0.89, 0.97] };
-/** The time medals of NOVA HELIX, best lap in ms: the first real laps of 2026-12-24 on a phone (Sport 38,054, Full 38,593) + 1, 5 and 12 percent. */
-export const MEDALS = Object.fromEntries([["teljes", 38593], ["sport", 38054]].map(([k, ms]) => [k, { arany: Math.round(ms * 1.01), ezust: Math.round(ms * 1.05), bronz: Math.round(ms * 1.12) }]));
-export const medal = (help, ms) => ["arany", "ezust", "bronz"].find((m) => ms != null && ms <= MEDALS[help][m]) ?? null;
+/** The time medals, best lap in ms: real driven laps + 1, 5 and 12 percent. HELIX: 2026-12-24 on a phone; AMBER: 2027-01-01 on an iPad. A help without a real lap has no medals yet. */
+const from = (laps) => Object.fromEntries(Object.entries(laps).map(([k, ms]) => [k, { arany: Math.round(ms * 1.01), ezust: Math.round(ms * 1.05), bronz: Math.round(ms * 1.12) }]));
+export const MEDALS = { "nova-helix": from({ teljes: 38593, sport: 38054 }), "nova-amber": from({ teljes: 38381, sport: 37798 }) };
+export const medal = (help, ms, arena = "nova-helix") => ["arany", "ezust", "bronz"].find((m) => ms != null && ms <= MEDALS[arena]?.[help]?.[m]) ?? null;
 const SPREAD = 0.08, BAND = 0.03, TOW = 0.25;
 /** The field, first place first. The last one is the player. kind: how it drives. */
 export const FIELD = [["12", "#e8c14a", "tiszta", 1.6], ["07", "#ff6a2a", "tamado", -1.6], ["21", "#63d98a", "tiszta", 0.2], ["33", "#b08cff", "ovatos", 2.4], ["44", "#e0483e", "tamado", -2.4], ["05", "#d9dee4", "tiszta", 0.9], ["18", "#4a86e0", "ovatos", -0.9], ["61", "#e56fae", "tamado", 2.1], ["09", "#9fb24a", "tiszta", -2.1], ["72", "#8a939d", "ovatos", 0], ["50", "#c98a5a", "tamado", 1.3], ["26", "#6fd0ff", "tiszta", 0]].map(([no, colour, kind, lane], grid) => ({ no, colour, kind, lane, grid }));

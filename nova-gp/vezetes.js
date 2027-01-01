@@ -85,15 +85,15 @@ export function createCar(track, start) {
   return c;
 }
 
-/** The clock of one car, in whole milliseconds. Every gate (the line and the two sector gates) is timed inside the step, by how far the car was from it. */
+/** Sector gates of the first arena; another arena brings its own (track.gates). The clock of one car, in whole milliseconds. Every gate (the line and the two sector gates) is timed inside the step, by how far the car was from it. */
 export const GATES = [0, 217, 396];
 export function createLaps(track) {
   // lap, time: the running lap; last, best, lastSectors, bestSectors: finished ones; split: this lap's sectors [{ t, d }], d against the best lap as it stood at the start of the lap; ends: race time at every crossing of the line
-  const L = { lap: 0, time: 0, last: null, best: null, lastSectors: null, bestSectors: null, ref: null, split: [null, null, null], gate: null, news: null, ends: [], t: 0, from: 0, next: 0, was: null };
+  const L = { lap: 0, time: 0, last: null, best: null, lastSectors: null, bestSectors: null, ref: null, split: [null, null, null], gate: null, news: null, ends: [], t: 0, from: 0, next: 0, was: null }, G = track.gates ?? GATES;
   L.step = (dt, car) => {
     const b0 = L.was ?? car.total, b1 = car.total; L.was = b1; L.news = L.gate = null; L.t += dt;
     for (;;) {
-      const k = L.next % 3, goal = Math.floor(L.next / 3) * track.N + GATES[k]; if (car.best < goal) break; const ms = Math.round((L.t - dt * (1 - (b1 > b0 ? clamp((goal - b0) / (b1 - b0), 0, 1) : 1))) * 1000);
+      const k = L.next % 3, goal = Math.floor(L.next / 3) * track.N + G[k]; if (car.best < goal) break; const ms = Math.round((L.t - dt * (1 - (b1 > b0 ? clamp((goal - b0) / (b1 - b0), 0, 1) : 1))) * 1000);
       const add = (i, t) => { L.split[i] = { t, d: L.ref ? t - L.ref[i] : null }; L.gate = L.split[i].d; };
       if (k) add(k - 1, ms - L.from - (k === 2 ? L.split[0].t : 0));
       else {

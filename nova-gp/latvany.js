@@ -2,10 +2,9 @@
 import * as T from "three";
 import { GLTFLoader } from "./three/GLTFLoader.js";
 import { mergeGeometries } from "./three/BufferGeometryUtils.js";
-import { createArena } from "./arena.js";
 import { fest, FESTES } from "./modell/festes.js";
 
-const SUN = new T.Vector3(-0.25, 1, 0.12).normalize(), HAZE = new T.Color("#343940"), REACH = 95;
+const SUN = new T.Vector3(-0.25, 1, 0.12).normalize(), REACH = 95;
 const FLAT = /^(terep|tenger|aszfalt|vonal|fu-|padka|kifuto|perem|razoko|rajtfestes|bokszut|bokszudvar|bokszkifuto)/;
 
 /** One geometry from many meshes, seen from `root`; with colours when the materials differ only in colour. */
@@ -22,14 +21,15 @@ function pack(meshes, root, colours = false) {
 const meshesOf = (root, keep = () => true) => { const l = []; root.traverse((o) => { if (o.isMesh && keep(o)) l.push(o); }); return l; };
 const byMaterial = (meshes) => { const m = new Map(); for (const o of meshes) m.set(o.material, [...(m.get(o.material) ?? []), o]); return m; };
 
-export async function createView(canvas, track, data, onLoad, { keep = false } = {}) {
+export async function createView(canvas, track, palya, onLoad, { keep = false } = {}) {
   const r = new T.WebGLRenderer({ canvas, antialias: true, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: keep });
   r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 0.92; r.shadowMap.enabled = false; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(55, 1, 0.3, 1400);
   const contact = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.85, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-  { const e = new T.Scene(), add = (w, h, d, x, y, z, c, k = 1) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); e.add(m); }; add(60, 30, 200, 0, 14, 0, "#4a4f57"); add(60, 0.2, 200, 0, -0.8, 0, "#3c3d42"); for (let z = -90; z <= 90; z += 15) { for (const x of [-14, 0, 14]) add(4, 0.3, 3, x, 26, z, "#f2f6ff", 9); add(44, 0.4, 0.5, 0, 24, z + 7, "#6fd0ff", 3); } for (const x of [-28, 28]) add(0.3, 0.6, 200, x, 4, 0, "#6fd0ff", 3); const p = new T.PMREMGenerator(r); scene.environment = p.fromScene(e, 0.01).texture; scene.environmentIntensity = 1.5; p.dispose(); }
-  scene.background = HAZE; scene.fog = new T.FogExp2(HAZE, 0.0024);
-  const sun = new T.DirectionalLight(0xf2f6ff, 2.8); sun.castShadow = false; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -REACH, right: REACH, top: REACH, bottom: -REACH, near: 1, far: 700 }); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.06; scene.add(sun, sun.target);
+  let env = null; const sun = new T.DirectionalLight(0xffffff, 2.8);
+  /** The light of an arena: what the cars mirror, the haze far away, the sun. */
+  const light = (f) => { const e = new T.Scene(), add = (w, h, d, x, y, z, c, k = 1) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); e.add(m); }; add(60, 30, 200, 0, 14, 0, f.fal); add(60, 0.2, 200, 0, -0.8, 0, "#3c3d42"); for (let z = -90; z <= 90; z += 15) { for (const x of [-14, 0, 14]) add(4, 0.3, 3, x, 26, z, f.lampa, 9); add(44, 0.4, 0.5, 0, 24, z + 7, f.csik, 3); } for (const x of [-28, 28]) add(0.3, 0.6, 200, x, 4, 0, f.csik, 3); const p = new T.PMREMGenerator(r); env?.dispose(); env = p.fromScene(e, 0.01); scene.environment = env.texture; scene.environmentIntensity = 1.5; p.dispose(); e.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); const haze = new T.Color(f.haze); scene.background = haze; scene.fog = new T.FogExp2(haze, 0.0024); sun.color.setHex(f.nap); };
+  sun.castShadow = false; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -REACH, right: REACH, top: REACH, bottom: -REACH, near: 1, far: 700 }); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.06; scene.add(sun, sun.target);
 
   const size = { "nova-gp-auto.glb": 1169688, "nova-gp-auto-tavoli.glb": 304664 }, all = Object.values(size).reduce((a, b) => a + b), done = {};
   const gltf = new GLTFLoader(), get = (f) => new Promise((ok, no) => gltf.load("./modell/" + f, (g) => ok(g.scene), (e) => { done[f] = Math.min(e.loaded, size[f]); onLoad(Object.values(done).reduce((a, b) => a + b) / all); }, no)), tex = null;
@@ -40,7 +40,13 @@ export async function createView(canvas, track, data, onLoad, { keep = false } =
   const KNOWN = { "07": "borostyan", 21: "ezust", 26: "jegkek" }, tone = (hex, k) => new T.Color(hex).lerp(new T.Color(k < 0 ? 0x000000 : 0xffffff), Math.abs(k)).getHex();
   const sharp = Math.min(8, r.capabilities.getMaxAnisotropy());
 
-  const arena = createArena(track, { calm: matchMedia("(prefers-reduced-motion: reduce)").matches, sharp }); scene.add(arena.group);
+  let arena = null;
+  /** Another arena around the same cars. The old one gives its memory back first: a phone could not hold two. */
+  const setArena = (track, palya) => {
+    if (arena) { scene.remove(arena.group); const gone = new Set(); arena.group.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m && !gone.has(m)) { gone.add(m); for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); for (const u of Object.values(m.uniforms ?? {})) if (u.value?.isTexture) u.value.dispose(); m.dispose(); } o.dispose?.(); }); arena = null; }
+    light(palya.feny); arena = palya.epit(track, { calm: matchMedia("(prefers-reduced-motion: reduce)").matches, sharp }); scene.add(arena.group); lit.set(1e9, 0, 0);
+  };
+  const lit = new T.Vector3(1e9, 0, 0), look = new T.Vector3(); setArena(track, palya);
   { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), k = g.createRadialGradient(32, 32, 0, 32, 32, 32); k.addColorStop(0, "rgba(0,0,0,1)"); k.addColorStop(0.45, "rgba(0,0,0,.72)"); k.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = k; g.fillRect(0, 0, 64, 64); contact.map = new T.CanvasTexture(c); contact.needsUpdate = true; }
 
   /** The car: body, four wheels that turn, and a shadow on the ground. */
@@ -70,10 +76,10 @@ export async function createView(canvas, track, data, onLoad, { keep = false } =
     return { root, body, wheels, place };
   }
 
-  let scale = 1, w = 0, h = 0; const lit = new T.Vector3(1e9, 0, 0), look = new T.Vector3();
+  let scale = 1, w = 0, h = 0;
   const resize = () => { w = canvas.clientWidth || innerWidth; h = canvas.clientHeight || innerHeight; r.setPixelRatio(Math.min(devicePixelRatio, 1.5) * scale); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; addEventListener("resize", resize); resize();
   return {
-    T, r, cam, scene, arena, createCarView, get scale() { return scale; }, setScale(s) { scale = s; resize(); },
+    T, r, cam, scene, get arena() { return arena; }, setArena, createCarView, get scale() { return scale; }, setScale(s) { scale = s; resize(); },
     render(t) {
       cam.getWorldDirection(look); look.y = 0; look.normalize().multiplyScalar(REACH * 0.62).add(cam.position); look.y = 5;
       if (look.distanceTo(lit) > 16) { lit.copy(look); sun.target.position.copy(lit); sun.position.copy(lit).addScaledVector(SUN, 320); r.shadowMap.needsUpdate = true; } // the world does not move: its shadows are drawn again only after some metres

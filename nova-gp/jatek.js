@@ -1,24 +1,27 @@
 import { createTrack, HELPS } from "./vezetes.js";
-import { createRace, WAIT, FIELD, LEVELS, medal } from "./verseny.js";
+import { createRace, WAIT, FIELD, LEVELS, MEDALS, medal } from "./verseny.js";
 import { createSound, loadSamples, KINDS } from "./hang.js";
 import { createView } from "./latvany.js";
 import { createControls } from "./iranyitas.js";
 import { createDisplay } from "./kijelzo.js";
 import { createText, TEXTS } from "./szoveg.js";
+import { PALYAK } from "./palyak.js";
 
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), DT = 1 / 120, ME = FIELD.length - 1, body = document.body.classList;
 // phones: the game always lies, also when the phone is locked upright. The classes must be right before the picture measures itself.
 const finger = () => matchMedia("(pointer: coarse)").matches, layout = () => { const w = innerWidth, h = innerHeight, touch = finger(), small = touch ? Math.min(w, h) < 520 : h < 460; body.toggle("ujj", touch); body.toggle("kicsi", small); body.toggle("allo", touch && !small && w < 940); body.toggle("forgat", touch && small && h > w); document.body.style.setProperty("--szel", w + "px"); document.body.style.setProperty("--hossz", h + "px"); }; addEventListener("resize", layout); layout();
 const lieDown = async () => { if (!body.contains("kicsi") || !finger() || document.fullscreenElement) return; try { await document.documentElement.requestFullscreen(); await screen.orientation.lock("landscape"); } catch { /* not every browser lets us; then our own turned picture stays */ } };
 // what the player chose and reached; kept on this device only
-const save = { szint: "konnyu", korok: 3, seged: "teljes", hangero: 80, motorhang: KINDS[0].id, mozgas: matchMedia("(prefers-reduced-motion: reduce)").matches ? "be" : "ki", nyelv: "hu", erem: {}, legjobb: {} };
-{ let old = {}; try { old = Object(JSON.parse(localStorage.getItem("novagp-mentes"))); } catch { /* nothing kept yet */ } const flat = (v, good) => Object.fromEntries(Object.entries(Object(v)).filter(([k, x]) => good(k, x))), ok = { szint: (v) => typeof v === "string" && Object.hasOwn(LEVELS, v), korok: (v) => [3, 5, 8].includes(v), seged: (v) => v === "teljes" || v === "sport", hangero: (v) => Number.isFinite(v) && v >= 0 && v <= 100, motorhang: (v) => KINDS.some((k) => k.id === v), mozgas: (v) => v === "be" || v === "ki", nyelv: (v) => typeof v === "string" && Object.hasOwn(TEXTS, v) }; for (const k in ok) if (Object.hasOwn(old, k) && ok[k](old[k])) save[k] = old[k]; save.erem = flat(old.erem, (k, x) => ["celba", "dobogo", "gyozelem"].includes(k) && x === true); save.legjobb = flat(old.legjobb, (k, x) => ["teljes", "sport"].includes(k) && Number.isInteger(x) && x > 0); if (ok.nyelv(q.get("nyelv"))) save.nyelv = q.get("nyelv"); }
+const save = { szint: "konnyu", korok: 3, seged: "teljes", hangero: 80, motorhang: KINDS[0].id, mozgas: matchMedia("(prefers-reduced-motion: reduce)").matches ? "be" : "ki", nyelv: "hu", arena: PALYAK[0].id, erem: {}, legjobb: {}, arenak: {} }; // erem and legjobb at the top belong to NOVA HELIX, as before; the other arenas are in arenak
+{ let old = {}; try { old = Object(JSON.parse(localStorage.getItem("novagp-mentes"))); } catch { /* nothing kept yet */ } const flat = (v, good) => Object.fromEntries(Object.entries(Object(v)).filter(([k, x]) => good(k, x))), ok = { arena: (v) => PALYAK.some((p) => p.id === v), szint: (v) => typeof v === "string" && Object.hasOwn(LEVELS, v), korok: (v) => [3, 5, 8].includes(v), seged: (v) => v === "teljes" || v === "sport", hangero: (v) => Number.isFinite(v) && v >= 0 && v <= 100, motorhang: (v) => KINDS.some((k) => k.id === v), mozgas: (v) => v === "be" || v === "ki", nyelv: (v) => typeof v === "string" && Object.hasOwn(TEXTS, v) }; for (const k in ok) if (Object.hasOwn(old, k) && ok[k](old[k])) save[k] = old[k]; const won = (o) => ({ erem: flat(o.erem, (k, x) => ["celba", "dobogo", "gyozelem"].includes(k) && x === true), legjobb: flat(o.legjobb, (k, x) => ["teljes", "sport"].includes(k) && Number.isInteger(x) && x > 0) }); Object.assign(save, won(old)); for (const p of PALYAK.slice(1)) save.arenak[p.id] = won(Object(Object(old.arenak)[p.id])); if (ok.nyelv(q.get("nyelv"))) save.nyelv = q.get("nyelv"); }
 const keep = () => { try { localStorage.setItem("novagp-mentes", JSON.stringify(save)); } catch { /* not kept */ } };
 if (q.has("nyelv")) { keep(); const l = new URL(location.href); l.searchParams.delete("nyelv"); history.replaceState(null, "", l); } // the language of the main page counts on arrival only; after that the one chosen here
+const mine = (id = save.arena) => (id === PALYAK[0].id ? save : save.arenak[id]); // where the results of an arena are kept
 const words = createText(save.nyelv), note = (t) => { if ($("allapot").textContent !== t) $("allapot").textContent = t; };
 
 try {
-  const data = await fetch("./modell/palya.json").then((r) => { if (!r.ok) throw new Error("palya.json " + r.status); return r.json(); }), track = createTrack(data), view = await createView($("kep"), track, data, (f) => { $("toltes").style.setProperty("--f", f); note(`${words.t("toltes")} ${Math.round(f * 100)}%`); }, { keep: q.has("proba") });
+  const datas = await Promise.all(PALYAK.map((p) => fetch("./modell/" + p.adat).then((r) => { if (!r.ok) throw new Error(p.adat + " " + r.status); return r.json(); }))), lines = PALYAK.map((p, i) => Object.assign(createTrack(datas[i]), { gates: p.kapuk })), here = () => PALYAK.findIndex((p) => p.id === save.arena);
+  let palya = PALYAK[here()], track = lines[here()]; const view = await createView($("kep"), track, palya, (f) => { $("toltes").style.setProperty("--f", f); note(`${words.t("toltes")} ${Math.round(f * 100)}%`); }, { keep: q.has("proba") });
   const looks = FIELD.map((f) => view.createCarView(f)), look = looks[ME], cam = view.cam, leans = FIELD.map(() => ({ p: 0, r: 0, vp: 0, vr: 0, ax: 0 })), eye = { dir: 0, v: 0, shake: 0 }, calm = () => save.mozgas === "be";
   // page: which full screen is on (null: the race itself); scene: "boksz" while the car stands in the pit lane, "futam" on the track
   let race, car, laps, page = "nyito", before = "nyito", scene = "boksz", going = false, want = { gas: 0 }, a, b, ahead = null, result = null, sure = false, sound = null, soundTrouble = "nincs", quiet = false;
@@ -29,18 +32,21 @@ try {
   const startSound = () => { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* only on Apple devices: play also when the device is on silent */ } try { if (!sound) { sound = createSound(new (window.AudioContext ?? window.webkitAudioContext)()); loadSamples(sound.ctx).then((x) => sound.setSamples(x), (e) => console.warn("samples", e)); } sound.setKind(save.motorhang); sound.setVolume(save.hangero / 100); sound.setQuiet(quiet); wake(); } catch (e) { console.warn("no sound", e); soundTrouble = String(e.message ?? e); } };
 
   // ---- the screens
-  const outline = "M" + data.pont.map((p) => p[0].toFixed(0) + " " + p[1].toFixed(0)).join("L") + "Z";
-  const pageData = () => (page === "eredmeny" ? result : { ...save, biztos: sure, erem: { ...save.erem, ido: medal(save.seged, save.legjobb[save.seged]) } });
+  const outlines = Object.fromEntries(PALYAK.map((p, i) => { const q = datas[i].pont, x = q.map((a) => a[0]), y = q.map((a) => a[1]), l = Math.min(...x) - 20, o = Math.min(...y) - 20; return [p.id, { ut: "M" + q.map((a) => a[0].toFixed(0) + " " + a[1].toFixed(0)).join("L") + "Z", keret: [l, o, Math.max(...x) + 20 - l, Math.max(...y) + 20 - o].map(Math.round).join(" ") }]; }));
+  const medals = () => Object.fromEntries(PALYAK.map((p) => { const m = mine(p.id), best = m.legjobb[save.seged]; return [p.id, { ...m.erem, vanido: !!MEDALS[p.id]?.[save.seged], ido: medal(save.seged, best, p.id), legjobb: best }]; }));
+  /** Another arena: the new one stands before the page comes back; the loading page covers the work. */
+  const move = (id) => { if (id === save.arena || !PALYAK.some((p) => p.id === id)) return show(page, true); save.arena = id; keep(); palya = PALYAK[here()]; track = lines[here()]; $("toltes").hidden = false; $("toltes").style.setProperty("--f", 1); note(palya.nev); setTimeout(() => { try { view.setArena(track, palya); pit = pitAt(); home("arena"); } finally { $("toltes").hidden = true; } }, 40); };
+  const pageData = () => (page === "eredmeny" ? result : { ...save, biztos: sure, ermek: medals() });
   const show = (name, same = false) => { const l = same ? [...display.nk.querySelectorAll(".oldal button")].indexOf(document.activeElement) : -1; page = name; display.show(name, name ? pageData() : {}); if (l >= 0) display.nk.querySelectorAll(".oldal button")[l]?.focus({ preventScroll: true }); going = scene === "futam" && (name === null || name === "eredmeny"); controls.letGo(); if (going && !document.hidden) sound?.start(); else sound?.stop(); was = performance.now(); };
   const go = () => { newRace(); scene = "futam"; show(null); rest = 0; }, home = (name) => { scene = "boksz"; newRace(); show(name); };
   const pause = () => { if (page === null && !race.end) show("szunet"); else if (page === "szunet") show(null); };
   const act = { nyito: () => home("nyito"), arena: () => home("arena"), beallitas: () => { before = page; show("beallitas"); }, vissza: () => show(before), rajt: go, ujra: go, folytat: () => show(null), szunet: pause, palyara: () => reset(),
-    torles: () => { if (sure) { save.erem = {}; save.legjobb = {}; keep(); } sure = !sure; show(page, true); sure = sure && page === "beallitas"; }, hangero: (v) => { save.hangero = v; sound?.setVolume(v / 100); keep(); }, valaszt: () => {} };
+    torles: () => { if (sure) { for (const p of PALYAK) Object.assign(mine(p.id), { erem: {}, legjobb: {} }); keep(); } sure = !sure; show(page, true); sure = sure && page === "beallitas"; }, hangero: (v) => { save.hangero = v; sound?.setVolume(v / 100); keep(); }, valaszt: move };
   const on = (k, v) => { lieDown(); startSound(); if (k !== "torles") sure = false; if (act[k]) return act[k](v); if (!(k in save)) return; save[k] = v; keep(); if (k === "nyelv") display.setLang(v); if (k === "motorhang") sound?.setKind(v); if (k === "seged" && !race.end) { if (car.margin !== HELPS[v].margin) used = laps.lap && race.go ? "" : v; car.setHelp(v); } show(page, true); };
   const reset = () => { if (!going || !race.go || race.end) return; race.reset(); a = b = pose(); eye.dir = car.dir; eye.v = 0; slowFor = 0; };
   const flip = () => { quiet = !quiet; sound?.setQuiet(quiet); };
   addEventListener("blur", () => { if (!finger() && page === null && !race.end) pause(); }); // on a computer: another window came to the front
-  const controls = createControls($("jatek"), { onReset: reset, onSound: flip, onPause: pause, racing: () => page === null }), display = createDisplay($("jatek"), { lang: save.nyelv, outline, on });
+  const controls = createControls($("jatek"), { onReset: reset, onSound: flip, onPause: pause, racing: () => page === null }), display = createDisplay($("jatek"), { lang: save.nyelv, outlines, on });
   document.addEventListener("visibilitychange", () => { if (document.hidden) { sound?.ctx.suspend().catch(() => {}); if (page === null && !race.end) pause(); } else wake(); }); for (const t of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(t, wake, true);
 
   // ---- the picture
@@ -64,7 +70,7 @@ try {
     if (sound) sound.update(car, race.go ? want.gas * (1 - car.help) : want.gas, [...race.rivals].sort((p, q) => (p.x - x) ** 2 + (p.z - z) ** 2 - (q.x - x) ** 2 - (q.z - z) ** 2).slice(0, 2).map((o) => { const dx = o.x - car.x, dz = o.z - car.z, far = Math.hypot(dx, dz) || 1, vel = (c, k) => (k ? Math.cos(c.dir) : Math.sin(c.dir)) * c.v; return { car: o, gas: race.go ? 1 - Math.max(o.help, o.brake) : 0.3, x: -(dx * Math.cos(eye.dir) - dz * Math.sin(eye.dir)), far, closing: ((vel(car, 0) - vel(o, 0)) * dx + (vel(car, 1) - vel(o, 1)) * dz) / far }; }), dt);
   }
   // before the race the car stands in the pit lane, in front of its garage, and the camera goes slowly to and fro
-  const pit = (() => { const u = 14, p = track.point(u, -21.6); return { x: p.x, z: p.z, head: p.t + 0.16, u }; })();
+  const pitAt = () => { const u = 14, p = track.point(u, -21.6); return { x: p.x, z: p.z, head: p.t + 0.16, u }; }; let pit = pitAt();
   function drawPit(t) {
     const s = { v: 0, ax: 0, ay: 0, steer: 0.35, u: pit.u }, y = stand(ME, s, pit, 0.016, null); race.rivals.forEach((c, i) => stand(i, c, a[i], 0.016, false));
     const w = pit.head + 0.62 + (calm() ? 0 : Math.sin(t * 0.22) * 0.2), tall = cam.aspect < 1, r = tall ? 8.4 : 7.1, side = tall ? 0 : 2.5; cam.position.set(pit.x + Math.sin(w) * r, y + 1.55, pit.z + Math.cos(w) * r); cam.lookAt(pit.x + Math.cos(w) * side * -1, y + (tall ? 0.2 : 0.75), pit.z + Math.sin(w) * side); if (cam.fov !== 46) { cam.fov = 46; cam.updateProjectionMatrix(); }
@@ -73,13 +79,13 @@ try {
 
   /** The screens beside the track: the first five with their distance from the leader; a new fastest lap for five seconds. */
   function boards(dt) {
-    if ((boardAt -= dt) > 0) return; boardAt = 0.5; const LIGHT = "#6fd0ff";
+    if ((boardAt -= dt) > 0) return; boardAt = 0.5; const LIGHT = palya.szin;
     view.arena.screen.draw((g, w, h) => {
       const text = (s, x, y, size, c = "#f2f6fa", al = "left", st = save.nyelv === "zh" ? "700" : "italic 700") => { g.font = `${st} ${size}px Saira, "PingFang SC", "Noto Sans CJK SC", sans-serif`; g.fillStyle = c; g.textAlign = al; g.fillText(s, x, y); };
       if (scene === "boksz") { view.arena.idle(g, w, h); text("NOVA GP", 34, 150, 92); text("2126", 34, 236, 92, LIGHT); return; }
       g.fillStyle = "#10141a"; g.fillRect(0, 0, w, h); const fast = race.fast && race.since - race.fast.at < 5 ? race.fast : null;
       if (fast) { g.fillStyle = fast.who.colour; g.fillRect(0, 0, 22, h); text(display.t("legjobbkor"), 46, 78, 58); text("#" + fast.who.no, 46, 164, 78, fast.who.colour); text(display.time(fast.ms), 46, 256, 88, LIGHT); return; }
-      const o = race.order(); g.fillStyle = "#1f2731"; g.fillRect(0, 0, w, 52); text("NOVA HELIX", 16, 39, 34, LIGHT); text(`${display.t("kor")} ${Math.min(save.korok, Math.max(1, o[0].laps.lap))}/${save.korok}`, w - 16, 39, 34, "#f2f6fa", "right");
+      const o = race.order(); g.fillStyle = "#1f2731"; g.fillRect(0, 0, w, 52); text(palya.nev, 16, 39, 34, LIGHT); text(`${display.t("kor")} ${Math.min(save.korok, Math.max(1, o[0].laps.lap))}/${save.korok}`, w - 16, 39, 34, "#f2f6fa", "right");
       o.slice(0, 5).forEach((c, i) => { const y = 58 + i * 46; if (c === car) { g.fillStyle = "rgb(111 208 255 / .25)"; g.fillRect(0, y, w, 45); } g.fillStyle = c.who.colour; g.fillRect(12, y + 5, 10, 35); text(String(i + 1), 40, y + 37, 38); text("#" + c.who.no, 92, y + 37, 38); if (i && race.go) text(display.diff(behind(o[0], c)), w - 16, y + 37, 38, "#f2f6fa", "right"); });
     });
   }
@@ -100,11 +106,11 @@ try {
   function finish(ms = 6) {
     ahead ??= { R: race.copy(), n: 0 }; const Q = ahead.R, t0 = performance.now(), idle = { gas: 0, brake: 0, steer: 0 }; let open = true; while (performance.now() - t0 < ms && (open = Q.cars.some((c) => c.done === null) && ahead.n < 120 * 180)) { for (let i = 0; i < 12; i++) Q.step(DT, idle); ahead.n += 12; }
     if (open || race.since < race.end.at + 1.5) return; const o = Q.order(), e = race.end, place = o.indexOf(Q.me) + 1;
-    result = { seged: bestWith, szint: race.level, erem: bestWith && medal(bestWith, e.best), place, best: e.best, sectors: e.sectors, rows: o.map((c, i) => ({ place: i + 1, no: c.who.no, colour: c.who.colour, me: c === Q.me, time: c.done, gap: c.done === null ? null : c.done - o[0].done })) };
-    save.erem = { ...save.erem, celba: true, dobogo: save.erem.dobogo || place <= 3, gyozelem: save.erem.gyozelem || place === 1 }; keep(); if (page === null) show("eredmeny");
+    result = { seged: bestWith, szint: race.level, erem: bestWith && medal(bestWith, e.best, palya.id), vanido: !!MEDALS[palya.id]?.[bestWith ?? save.seged], place, best: e.best, sectors: e.sectors, rows: o.map((c, i) => ({ place: i + 1, no: c.who.no, colour: c.who.colour, me: c === Q.me, time: c.done, gap: c.done === null ? null : c.done - o[0].done })) };
+    const m = mine(); m.erem = { ...m.erem, celba: true, dobogo: m.erem.dobogo || place <= 3, gyozelem: m.erem.gyozelem || place === 1 }; keep(); if (page === null) show("eredmeny");
   }
   function advance(dt) { want = controls.read(); a = b; const over = race.end; race.step(dt, want); b = pose();
-    if (laps.news && !over) { if (laps.news === "best") bestWith = used || null; if (used && !(save.legjobb[used] <= laps.last)) { save.legjobb[used] = laps.last; keep(); } used = save.seged; } // a lap belongs to the help it was driven with from line to line
+    if (laps.news && !over) { if (laps.news === "best") bestWith = used || null; const m = mine().legjobb; if (used && !(m[used] <= laps.last)) { m[used] = laps.last; keep(); } used = save.seged; } // a lap belongs to the help it was driven with from line to line
   }
 
   // speed watcher: when the machine cannot keep up the picture is drawn coarser; when it runs easily again, finer, but it does not try for ever
@@ -117,6 +123,6 @@ try {
   const st = { n: 0, sum: 0 }, info = view.r.info.render; const stat = (ms) => { st.sum += ms; if (++st.n === 60) { $("meres").textContent = `${Math.round(60000 / st.sum)} kép/mp · ${Math.round(view.scale * 100)}% · ${info.calls} hívás · ${Math.round(info.triangles / 1000)} ezer háromszög · hang: ${sound ? sound.ctx.state + (quiet ? ", némítva" : "") : soundTrouble}`; st.n = st.sum = 0; } };
 
   newRace(); draw(1, 0, 0); $("toltes").hidden = true; show("nyito");
-  if (q.has("proba")) { view.r.setAnimationLoop(null); window.NOVA = { looks, save, display, get race() { return race; }, get car() { return car; }, get laps() { return laps; }, get sound() { return sound; }, get page() { return page; }, get result() { return result; }, track, view, controls, look, on, start: () => { on("rajt"); }, a: (n) => { let news = null, g = null; for (let i = 0; i < n; i++) { advance(DT); news = laps.news ?? news; g = laps.gate ?? g; } laps.news = news; laps.gate = g; }, draw: (dt = 1 / 60, t = 1) => { draw(1, dt, t); if (going) panel(dt); }, get going() { return going; }, run: () => view.r.setAnimationLoop(frame), watch }; window.dispatchEvent(new Event("nova")); }
+  if (q.has("proba")) { view.r.setAnimationLoop(null); window.NOVA = { looks, save, display, get race() { return race; }, get car() { return car; }, get laps() { return laps; }, get sound() { return sound; }, get page() { return page; }, get result() { return result; }, get track() { return track; }, view, controls, look, on, start: () => { on("rajt"); }, a: (n) => { let news = null, g = null; for (let i = 0; i < n; i++) { advance(DT); news = laps.news ?? news; g = laps.gate ?? g; } laps.news = news; laps.gate = g; }, draw: (dt = 1 / 60, t = 1) => { draw(1, dt, t); if (going) panel(dt); }, get going() { return going; }, get palya() { return palya; }, run: () => view.r.setAnimationLoop(frame), watch }; window.dispatchEvent(new Event("nova")); }
   else view.r.setAnimationLoop(frame);
 } catch (e) { console.error(e); $("toltes").hidden = false; $("toltes").querySelector("i").hidden = true; note(words.t("hiba")); window.NOVAHIBA = String(e.message ?? "") + "\n" + String(e.stack ?? e); }
